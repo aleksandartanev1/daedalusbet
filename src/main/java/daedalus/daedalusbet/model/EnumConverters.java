@@ -54,4 +54,18 @@ public class EnumConverters {
     public static class DisputeStatusConverter extends Lowercase<DisputeStatus> {
         public DisputeStatusConverter() { super(DisputeStatus.class); }
     }
+
+    @Converter(autoApply = true)
+    public static class PositionConverter implements AttributeConverter<Position, String> {
+
+        @Override
+        public String convertToDatabaseColumn(Position position) {
+            return position == null ? null : position.getLabel();
+        }
+
+        @Override
+        public Position convertToEntityAttribute(String value) {
+            return value == null ? null : Position.valueOf(value.toUpperCase().replace(' ', '_'));
+        }
+    }
 }
