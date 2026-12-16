@@ -1,0 +1,52 @@
+package daedalus.daedalusbet.repository;
+
+import daedalus.daedalusbet.model.Bet;
+import daedalus.daedalusbet.model.BetStatus;
+import daedalus.daedalusbet.model.Customer;
+import daedalus.daedalusbet.model.Event;
+import daedalus.daedalusbet.service.ReportRows;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface BetRepository extends JpaRepository<Bet, Long> {
+
+    List<Bet> findByCustomerOrderByTimePlacedDesc(Customer customer);
+
+    List<Bet> findByStatus(BetStatus status);
+
+    @Query("select count(s) > 0 from BetSelection s where s.option.market.event = :event")
+    boolean existsSelectionOnEvent(@Param("event") Event event);
+
+    @Query("""
+            select new daedalus.daedalusbet.service.ReportRows$EventPopularity(e, count(distinct b), sum(b.stake))
+            from BetSelection s join s.bet b join s.option.market.event e
+            where b.timePlaced >= :from and b.timePlaced < :to
+            group by e
+            order by count(distinct b) desc, sum(b.stake) desc
+            """)
+    List<ReportRows.EventPopularity> popularEvents(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    @Query("""
+            select new daedalus.daedalusbet.service.ReportRows$BetsByStatus(b.status, count(b), sum(b.stake))
+            from Bet b
+            where b.timePlaced >= :from and b.timePlaced < :to
+            group by b.status
+            order by count(b) desc
+            """)
+    List<ReportRows.BetsByStatus> betsByStatus(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    @Query("""
+            select new daedalus.daedalusbet.service.ReportRows$MarketResult(m, count(s),
+                   sum(case when o.result = daedalus.daedalusbet.model.OptionResult.WON and s.selectionId is not null then 1 else 0 end))
+            from BettingMarket m join m.options o left join BetSelection s on s.option = o
+            where m.status = daedalus.daedalusbet.model.MarketStatus.SETTLED
+              and m.event.startTimeDate >= :from and m.event.startTimeDate < :to
+            group by m
+            order by count(s) desc
+            """)
+    List<ReportRows.MarketResult> marketResults(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+}
