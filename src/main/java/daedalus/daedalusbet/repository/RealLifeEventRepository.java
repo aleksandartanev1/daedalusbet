@@ -1,0 +1,26 @@
+package daedalus.daedalusbet.repository;
+
+import daedalus.daedalusbet.model.RealLifeEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface RealLifeEventRepository extends JpaRepository<RealLifeEvent, Long> {
+
+    @Query("""
+            select distinct e from RealLifeEvent e left join e.topics t
+            where :topicId is null or t.topicId = :topicId
+            order by e.closesAt
+            """)
+    List<RealLifeEvent> findByTopic(Long topicId);
+
+    List<RealLifeEvent> findByResolvedByIsNullOrderByClosesAt();
+
+    List<RealLifeEvent> findByResolvedAtGreaterThanEqualAndResolvedAtLessThanOrderByResolvedAt(
+            LocalDateTime from, LocalDateTime to);
+
+    List<RealLifeEvent> findByResolvedByIsNullAndClosesAtGreaterThanEqualAndClosesAtLessThanOrderByClosesAt(
+            LocalDateTime from, LocalDateTime to);
+}
