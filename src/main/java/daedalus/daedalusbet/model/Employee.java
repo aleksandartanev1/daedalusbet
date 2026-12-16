@@ -14,7 +14,6 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 public class Employee extends User {
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EmployeeRole role;
 

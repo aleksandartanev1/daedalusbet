@@ -23,7 +23,6 @@ public class Dispute {
     @Column(nullable = false, length = MAX_REASON_LENGTH)
     private String reason;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DisputeStatus status = DisputeStatus.OPEN;
 
