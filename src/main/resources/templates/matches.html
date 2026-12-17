@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Натпревари – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <h1>Спортски натпревари</h1>
+
+    <form class="filters" th:action="@{/matches}" method="get">
+        <div>
+            <label for="sportId">Спорт</label>
+            <select id="sportId" name="sportId" onchange="this.form.competitionId.value = ''; this.form.submit()">
+                <option value="">Сите</option>
+                <option th:each="s : ${sports}" th:value="${s.topicId}" th:text="${s.name}"
+                        th:selected="${s.topicId == sportId}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="competitionId">Натпреварување</label>
+            <select id="competitionId" name="competitionId">
+                <option value="">Сите</option>
+                <option th:each="c : ${competitions}" th:value="${c.competitionId}" th:text="${c.name}"
+                        th:selected="${c.competitionId == competitionId}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="status">Статус</label>
+            <select id="status" name="status">
+                <option value="">Закажани и во живо</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="#{${'event.status.' + s}}"
+                        th:selected="${s == status}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="day">Датум</label>
+            <input type="date" id="day" name="day" th:value="${day}">
+        </div>
+        <div>
+            <label for="club">Клуб</label>
+            <input type="text" id="club" name="club" th:value="${club}">
+        </div>
+        <button type="submit">Пребарај</button>
+    </form>
+
+    <p th:if="${matches.isEmpty()}">Нема натпревари за избраните услови.</p>
+    <th:block th:unless="${matches.isEmpty()}">
+        <div th:replace="~{fragments :: matchTable(${matches})}"></div>
+    </th:block>
+</main>
+</body>
+</html>

@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -54,16 +55,26 @@ public class EventService {
         return matchRepository.findByStatusInOrderByStartTimeDate(List.of(EventStatus.SCHEDULED));
     }
 
+    public List<Match> upcomingMatches(LocalDate from, LocalDate to) {
+        return matchRepository.findByStatusAndStartTimeDateGreaterThanEqualAndStartTimeDateLessThanOrderByStartTimeDate(
+                EventStatus.SCHEDULED, from.atStartOfDay(), to.plusDays(1).atStartOfDay());
+    }
+
     public List<Match> openMatches() {
         return matchRepository.findByStatusInOrderByStartTimeDate(List.of(EventStatus.LIVE, EventStatus.SCHEDULED));
     }
 
-    public List<Match> searchMatches(Long sportId, Long competitionId, List<String> terms) {
+    public List<Match> searchMatches(Long sportId, Long competitionId, EventStatus status, LocalDate day,
+                                     List<String> terms) {
+        List<EventStatus> statuses = status == null
+                ? List.of(EventStatus.SCHEDULED, EventStatus.LIVE)
+                : List.of(status);
         List<String> needles = terms.stream()
                 .filter(t -> t != null && !t.isBlank())
                 .map(t -> t.trim().toLowerCase(Locale.ROOT))
                 .toList();
-        return matchRepository.search(sportId, competitionId).stream()
+        return matchRepository.search(sportId, competitionId, statuses).stream()
+                .filter(m -> day == null || m.getStartTimeDate().toLocalDate().equals(day))
                 .filter(m -> needles.isEmpty() || needles.stream().anyMatch(n ->
                         m.getHomeClub().getName().toLowerCase(Locale.ROOT).contains(n)
                                 || m.getAwayClub().getName().toLowerCase(Locale.ROOT).contains(n)))
@@ -82,6 +93,15 @@ public class EventService {
         return eventRepository.findById(id).orElseThrow(() -> new BettingException("error.event.missing"));
     }
 
+    public Optional<Match> findMatch(Long id) {
+        return matchRepository.findById(id);
+    }
+
+    public List<BetOption> openOptions(Long eventId) {
+        return optionRepository.findByMarketEventEventIdAndMarketStatusAndResultOrderByMarketMarketIdAscOptionIdAsc(
+                eventId, MarketStatus.OPEN, OptionResult.PENDING);
+    }
+
     public BetOption getOption(Long id) {
         return optionRepository.findById(id).orElseThrow(() -> new BettingException("error.option.missing"));
     }
@@ -97,7 +117,7 @@ public class EventService {
     }
 
     public List<Competition> competitions(Long sportId) {
-        return competitionRepository.findAll().stream()
+        return competitionRepository.findAllByOrderBySportTopicIdAscNameAsc().stream()
                 .filter(c -> sportId == null || c.getSport().getTopicId().equals(sportId))
                 .toList();
     }
