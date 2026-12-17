@@ -31,9 +31,8 @@ public class Player {
 
     @ElementCollection
     @CollectionTable(name = "player_positions",
-    joinColumns = @JoinColumn(name = "player_id"))
+            joinColumns = @JoinColumn(name = "player_id"))
     @Column(name = "position", length = 30)
-    @Enumerated(EnumType.STRING)
     private Set<Position> positions = EnumSet.noneOf(Position.class);
 
     @OneToMany(mappedBy = "player", cascade = CascadeType.ALL, orphanRemoval = true)

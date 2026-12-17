@@ -25,7 +25,6 @@ public class BetOption {
     @Column(nullable = false, precision = 8, scale = 2)
     private BigDecimal odds;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OptionResult result = OptionResult.PENDING;
 

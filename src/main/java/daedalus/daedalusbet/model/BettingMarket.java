@@ -25,7 +25,6 @@ public class BettingMarket {
 
     private String description;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MarketStatus status = MarketStatus.OPEN;
 
