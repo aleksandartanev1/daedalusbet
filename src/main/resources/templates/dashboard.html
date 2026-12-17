@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Контролна табла – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Контролна табла</h1>
+    <p>Најавени сте како <strong th:text="${user.username}"></strong>.</p>
+
+    <section th:if="${customer}">
+        <p>Улога: Клиент</p>
+        <p>Салдо: <span th:text="${customer.balance}"></span> Daedalium</p>
+        <p>Дневен лимит: <span th:text="${customer.dailyLimit} ?: 'нема'"></span></p>
+    </section>
+
+    <section th:if="${employee}">
+        <p>Улога: <span th:text="#{${'role.' + employee.role}}"></span></p>
+    </section>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Одјави се</button>
+    </form>
+</main>
+</body>
+</html>

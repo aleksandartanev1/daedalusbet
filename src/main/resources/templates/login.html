@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Најава – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Најава</h1>
+    <p class="success" th:if="${param.registered}">Регистрацијата е успешна. Сега можете да се најавите.</p>
+    <p class="success" th:if="${param.logout}">Успешно се одјавивте.</p>
+    <p class="error" th:if="${param.error}">Погрешно корисничко име или лозинка.</p>
+    <form th:action="@{/login}" method="post">
+        <label for="username">Корисничко име</label>
+        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+
+        <label for="password">Лозинка</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+        <button type="submit">Најави се</button>
+    </form>
+    <p>Немате сметка? <a th:href="@{/register}">Регистрирајте се</a></p>
+</main>
+</body>
+</html>
