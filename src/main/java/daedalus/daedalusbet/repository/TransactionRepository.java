@@ -1,6 +1,7 @@
 package daedalus.daedalusbet.repository;
 
 import daedalus.daedalusbet.model.Customer;
+import daedalus.daedalusbet.model.Bet;
 import daedalus.daedalusbet.model.Transaction;
 import daedalus.daedalusbet.model.TransactionType;
 import daedalus.daedalusbet.service.LeaderboardRow;
@@ -22,6 +23,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             where t.customer = :customer and t.type = :type and t.timestamp >= :since
             """)
     BigDecimal sumAmount(Customer customer, TransactionType type, LocalDateTime since);
+
+    @Query("select sum(t.amount) from Transaction t where t.bet = :bet and t.type = :type")
+    BigDecimal sumAmountByBetAndType(@Param("bet") Bet bet, @Param("type") TransactionType type);
 
     @Query("""
             select new daedalus.daedalusbet.service.LeaderboardRow(
