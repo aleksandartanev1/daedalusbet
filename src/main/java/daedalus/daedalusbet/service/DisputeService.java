@@ -52,6 +52,19 @@ public class DisputeService {
         return disputeRepository.findByStatusOrderByCreatedAt(DisputeStatus.OPEN);
     }
 
+    @Transactional(readOnly = true)
+    public Dispute dispute(Long disputeId) {
+        requireAdmin();
+        return disputeRepository.findById(disputeId)
+                .orElseThrow(() -> new BettingException("dispute.error.missing"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Bet> relatedBets(Dispute dispute) {
+        requireAdmin();
+        return betRepository.findByEvent(dispute.getEvent());
+    }
+
     @Transactional
     public Dispute reject(Long disputeId) {
         Employee admin = requireAdmin();
