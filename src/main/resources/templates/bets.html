@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои облози – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Мои облози</h1>
+    <p class="success" th:if="${param.placed}">Облогот е успешно поставен.</p>
+    <p>Салдо: <span th:text="${customer.balance}"></span> Daedalium</p>
+
+    <p th:if="${bets.isEmpty()}">Сè уште немате облози.</p>
+    <section th:each="bet : ${bets}">
+        <h2>Тикет #<span th:text="${bet.betId}"></span></h2>
+        <p><span th:text="${#temporals.format(bet.timePlaced, 'dd.MM.yyyy HH:mm')}"></span> –
+            <span th:text="#{${'bet.status.' + bet.status}}"></span></p>
+        <ul>
+            <li th:each="selection : ${bet.selections}">
+                <span th:text="${selection.option.market.event.name}"></span>,
+                <span th:text="${selection.option.market.name}"></span>:
+                <span th:text="${selection.option.name}"></span>
+                <strong th:text="${selection.oddsAtPlacement}"></strong>
+            </li>
+        </ul>
+        <p>Влог: <span th:text="${bet.stake}"></span></p>
+        <p>Вкупен коефициент: <span th:text="${bet.totalOdds}"></span></p>
+        <p>Можна исплата: <span th:text="${bet.potentialPayout}"></span></p>
+    </section>
+
+    <section th:unless="${transactions.isEmpty()}">
+        <h2>Трансакции</h2>
+        <ul>
+            <li th:each="transaction : ${transactions}">
+                <span th:text="${#temporals.format(transaction.timestamp, 'dd.MM.yyyy HH:mm')}"></span>
+                <span th:text="#{${'transaction.type.' + transaction.type}}"></span>:
+                <strong th:text="${(transaction.type.debit ? '-' : '+') + transaction.amount}"></strong>
+            </li>
+        </ul>
+    </section>
+
+    <p><a th:href="@{/bets/new}">Нов облог</a> · <a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

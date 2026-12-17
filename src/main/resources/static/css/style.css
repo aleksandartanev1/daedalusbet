@@ -81,3 +81,16 @@ th, td {
     text-align: left;
     border-bottom: 1px solid #d9dde3;
 }
+
+h2 {
+    margin-bottom: 0.25rem;
+    font-size: 1.1rem;
+}
+
+h3 {
+    font-size: 1rem;
+}
+
+.option input {
+    width: auto;
+}

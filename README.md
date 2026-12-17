@@ -32,3 +32,9 @@ DaedalusBet combines betting, analysis and live scores all in one place, for bot
 ### Is it a web, mobile and/or desktop application?
 
 DaedalusBet will be a web application that works on both desktop and mobile browsers.
+
+## Local test data (H2)
+
+`src/main/resources/data.sql` is loaded only into the in-memory H2 database. It contains the same data as `data_load.sql`, but the two scheduled matches always start 3 and 4 days after the application starts.
+
+All users from the script have the password `daedalus123`, for example `petar_k` (client), `odds_ivana` (odds manager) and `admin_anna` (administrator).

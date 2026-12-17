@@ -39,10 +39,10 @@ class MatchPagesTest {
         employee = new Employee(0, "reporter", "reporter@example.com", "x", LocalDate.of(1990, 1, 1),
                 EmployeeRole.EVENT_REPORTER);
         em.persist(employee);
-        premierLeague = season("Football", "Premier League");
-        Season nba = season("Basketball", "NBA");
+        premierLeague = season("Test football", "Premier League");
+        Season nba = season("Test basketball", "NBA");
 
-        scheduled = match(premierLeague, "Arsenal", "Chelsea", EventStatus.SCHEDULED, "2026-12-31T20:00");
+        scheduled = match(premierLeague, "Arsenal", "Brighton", EventStatus.SCHEDULED, "2026-12-31T20:00");
         live = match(premierLeague, "Everton", "Fulham", EventStatus.LIVE, "2026-12-17T18:00");
         live.setHomeScore(2);
         live.setAwayScore(1);
@@ -61,7 +61,7 @@ class MatchPagesTest {
     void searchShowsScheduledAndLiveByDefault() throws Exception {
         mvc.perform(get("/matches"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Arsenal – Chelsea")))
+                .andExpect(content().string(containsString("Arsenal – Brighton")))
                 .andExpect(content().string(containsString("Everton – Fulham")))
                 .andExpect(content().string(containsString("Lakers – Celtics")))
                 .andExpect(content().string(not(containsString("Leeds – Burnley"))));
@@ -75,16 +75,16 @@ class MatchPagesTest {
         mvc.perform(get("/matches").param("sportId", sportId.toString())
                         .param("competitionId", competitionId.toString())
                         .param("status", "").param("day", "").param("club", ""))
-                .andExpect(content().string(containsString("Arsenal – Chelsea")))
+                .andExpect(content().string(containsString("Arsenal – Brighton")))
                 .andExpect(content().string(not(containsString("Lakers – Celtics"))));
         mvc.perform(get("/matches").param("status", "FINISHED"))
                 .andExpect(content().string(containsString("Leeds – Burnley")))
-                .andExpect(content().string(not(containsString("Arsenal – Chelsea"))));
+                .andExpect(content().string(not(containsString("Arsenal – Brighton"))));
         mvc.perform(get("/matches").param("day", "2026-12-17"))
                 .andExpect(content().string(containsString("Everton – Fulham")))
-                .andExpect(content().string(not(containsString("Arsenal – Chelsea"))));
+                .andExpect(content().string(not(containsString("Arsenal – Brighton"))));
         mvc.perform(get("/matches").param("club", "arsen"))
-                .andExpect(content().string(containsString("Arsenal – Chelsea")))
+                .andExpect(content().string(containsString("Arsenal – Brighton")))
                 .andExpect(content().string(not(containsString("Everton – Fulham"))));
     }
 
@@ -102,7 +102,7 @@ class MatchPagesTest {
     void calendarIncludesLastDayAndOnlyScheduledMatches() throws Exception {
         mvc.perform(get("/matches/calendar").param("from", "2026-12-16").param("to", "2026-12-31"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Arsenal – Chelsea")))
+                .andExpect(content().string(containsString("Arsenal – Brighton")))
                 .andExpect(content().string(not(containsString("Everton – Fulham"))))
                 .andExpect(content().string(not(containsString("Lakers – Celtics"))));
         mvc.perform(get("/matches/calendar").param("from", "2026-12-31").param("to", "2026-12-16"))
@@ -115,7 +115,7 @@ class MatchPagesTest {
         mvc.perform(get("/matches/live"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("2 : 1")))
-                .andExpect(content().string(not(containsString("Arsenal – Chelsea"))));
+                .andExpect(content().string(not(containsString("Arsenal – Brighton"))));
 
         em.find(Match.class, live.getEventId()).setStatus(EventStatus.FINISHED);
         mvc.perform(get("/matches/live"))

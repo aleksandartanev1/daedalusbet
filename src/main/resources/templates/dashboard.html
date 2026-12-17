@@ -15,6 +15,7 @@
         <p>Улога: Клиент</p>
         <p>Салдо: <span th:text="${customer.balance}"></span> Daedalium</p>
         <p>Дневен лимит: <span th:text="${customer.dailyLimit} ?: 'нема'"></span></p>
+        <p><a th:href="@{/bets/new}">Нов облог</a> · <a th:href="@{/bets}">Мои облози</a></p>
     </section>
 
     <section th:if="${employee}">
