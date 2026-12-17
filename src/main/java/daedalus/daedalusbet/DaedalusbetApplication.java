@@ -6,7 +6,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
-public class DaedalusbetApplication {
+public class    DaedalusbetApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(DaedalusbetApplication.class, args);

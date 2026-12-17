@@ -1,6 +1,9 @@
 package daedalus.daedalusbet.service;
 
 import daedalus.daedalusbet.model.Customer;
+import daedalus.daedalusbet.model.Transaction;
+import daedalus.daedalusbet.model.TransactionType;
+import daedalus.daedalusbet.repository.TransactionRepository;
 import daedalus.daedalusbet.repository.UserRepository;
 import daedalus.daedalusbet.web.forms.RegisterForm;
 import lombok.RequiredArgsConstructor;
@@ -8,8 +11,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -17,12 +22,14 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RegistrationService {
 
+    private static final BigDecimal STARTING_BALANCE = new BigDecimal("300.00");
     private static final int MIN_AGE = 18;
     private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_PASSWORD_BYTES = 72; 
     private static final String EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+";
 
     private final UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -60,7 +67,11 @@ public class RegistrationService {
         customer.setEmail(clean(form.getEmail()));
         customer.setPassword(passwordEncoder.encode(form.getPassword()));
         customer.setDateOfBirth(form.getDateOfBirth());
-        return userRepository.save(customer);
+        customer.setBalance(STARTING_BALANCE);
+        userRepository.save(customer);
+        transactionRepository.save(new Transaction(
+                customer, null, TransactionType.DEPOSIT, STARTING_BALANCE, LocalDateTime.now()));
+        return customer;
     }
 
     private static String clean(String value) {

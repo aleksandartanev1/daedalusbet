@@ -50,3 +50,12 @@ button {
 .success {
     color: #15803d;
 }
+
+h2 {
+    margin-bottom: 0.25rem;
+    font-size: 1.1rem;
+}
+
+.option input {
+    width: auto;
+}
