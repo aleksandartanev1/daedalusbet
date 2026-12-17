@@ -22,10 +22,9 @@ public class Transaction {
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal amount;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "made_at", nullable = false)
     private LocalDateTime timestamp;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TransactionType type;
 

@@ -26,10 +26,9 @@ public abstract class Event {
 
     private String description;
 
-    @Column(nullable = false)
+    @Column(name = "start_time", nullable = false)
     private LocalDateTime startTimeDate;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EventStatus status = EventStatus.SCHEDULED;
 

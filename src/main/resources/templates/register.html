@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрација – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Регистрација</h1>
+    <form th:action="@{/register}" th:object="${form}" method="post">
+        <label for="username">Корисничко име</label>
+        <input type="text" th:field="*{username}" minlength="3" maxlength="30" autocomplete="username" required>
+        <p class="error" th:errors="*{username}"></p>
+
+        <label for="email">Е-пошта</label>
+        <input type="email" th:field="*{email}" maxlength="255" autocomplete="email" required>
+        <p class="error" th:errors="*{email}"></p>
+
+        <label for="password">Лозинка</label>
+        <input type="password" th:field="*{password}" minlength="8" autocomplete="new-password" required>
+        <p class="error" th:errors="*{password}"></p>
+
+        <label for="dateOfBirth">Датум на раѓање</label>
+        <input type="date" th:field="*{dateOfBirth}" required>
+        <p class="error" th:errors="*{dateOfBirth}"></p>
+
+        <button type="submit">Регистрирај се</button>
+    </form>
+    <p>Веќе имате сметка? <a th:href="@{/login}">Најавете се</a></p>
+</main>
+</body>
+</html>

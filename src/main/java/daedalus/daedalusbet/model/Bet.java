@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,6 @@ public class Bet {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long betId;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BetStatus status = BetStatus.OPEN;
 
@@ -31,16 +31,23 @@ public class Bet {
     @Column(nullable = false)
     private LocalDateTime timePlaced;
 
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal totalOdds;
-
-    @Column(nullable = false, precision = 14, scale = 2)
-    private BigDecimal potentialPayout;
-
     @ManyToOne(optional = false)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @OneToMany(mappedBy = "bet", cascade = CascadeType.ALL)
     private List<BetSelection> selections = new ArrayList<>();
+
+    public BigDecimal getTotalOdds() {
+        return selections.stream()
+                .map(BetSelection::getOddsAtPlacement)
+                .reduce(BigDecimal.ONE, BigDecimal::multiply)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+    public BigDecimal getPotentialPayout() {
+        return selections.stream()
+                .map(BetSelection::getOddsAtPlacement)
+                .reduce(stake, BigDecimal::multiply)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
 }
