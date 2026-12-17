@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Нов облог – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Нов облог</h1>
+    <p>Салдо: <span th:text="${customer.balance}"></span> Daedalium</p>
+    <p th:if="${events.isEmpty()}">Нема настани.</p>
+
+    <form th:unless="${events.isEmpty()}" th:action="@{/bets/new}" th:object="${form}" method="post">
+        <p class="error" th:errors="*{global}"></p>
+
+        <section th:each="event : ${events}">
+            <h2 th:text="${event.name}"></h2>
+            <p><span th:text="${#temporals.format(event.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span> –
+                <span th:text="#{${'event.status.' + event.status}}"></span></p>
+            <fieldset th:each="market : ${event.markets}" th:if="${market.bettable}">
+                <legend th:text="${market.name}"></legend>
+                <label class="option" th:each="option : ${market.options}">
+                    <input type="checkbox" name="optionIds" th:value="${option.optionId}"
+                           th:checked="${form.optionIds != null and form.optionIds.contains(option.optionId)}">
+                    <span th:text="${option.name}"></span>
+                    <strong th:text="${option.odds}"></strong>
+                </label>
+            </fieldset>
+        </section>
+
+        <label for="stake">Влог (Daedalium)</label>
+        <input type="number" th:field="*{stake}" min="0.01" step="0.01" required>
+        <p class="error" th:errors="*{stake}"></p>
+
+        <button type="submit">Потврди облог</button>
+    </form>
+    <p><a th:href="@{/bets}">Мои облози</a> · <a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>
