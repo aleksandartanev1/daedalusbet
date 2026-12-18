@@ -21,13 +21,17 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
     List<Match> findByStartTimeDateGreaterThanEqualAndStartTimeDateLessThanOrderByStartTimeDate(
             LocalDateTime from, LocalDateTime to);
 
+    List<Match> findByStatusAndStartTimeDateGreaterThanEqualAndStartTimeDateLessThanOrderByStartTimeDate(
+            EventStatus status, LocalDateTime from, LocalDateTime to);
+
     @Query("""
             select m from Match m
-            where (:sportId is null or m.season.competition.sport.topicId = :sportId)
+            where m.status in :statuses
+              and (:sportId is null or m.season.competition.sport.topicId = :sportId)
               and (:competitionId is null or m.season.competition.competitionId = :competitionId)
             order by m.startTimeDate
             """)
-    List<Match> search(Long sportId, Long competitionId);
+    List<Match> search(Long sportId, Long competitionId, Collection<EventStatus> statuses);
 
     boolean existsBySeason(Season season);
 

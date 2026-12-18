@@ -22,6 +22,8 @@
         <p>Улога: <span th:text="#{${'role.' + employee.role}}"></span></p>
     </section>
 
+    <p><a th:href="@{/matches}">Спортски натпревари</a></p>
+
     <form th:action="@{/logout}" method="post">
         <button type="submit">Одјави се</button>
     </form>
