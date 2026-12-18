@@ -21,6 +21,12 @@ public interface BetRepository extends JpaRepository<Bet, Long> {
     @Query("select count(s) > 0 from BetSelection s where s.option.market.event = :event")
     boolean existsSelectionOnEvent(@Param("event") Event event);
 
+    @Query("select count(s) > 0 from BetSelection s where s.option.market.event = :event and s.bet.customer = :customer")
+    boolean existsSelectionOnEventAndCustomer(@Param("event") Event event, @Param("customer") Customer customer);
+
+    @Query("select distinct b from Bet b join b.selections s where s.option.market.event = :event")
+    List<Bet> findByEvent(@Param("event") Event event);
+
     @Query("""
             select new daedalus.daedalusbet.service.ReportRows$EventPopularity(e, count(distinct b), sum(b.stake))
             from BetSelection s join s.bet b join s.option.market.event e
