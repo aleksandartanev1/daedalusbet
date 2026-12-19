@@ -23,6 +23,8 @@
         <p th:if="${employee.role.name() == 'ADMIN'}"><a th:href="@{/admin/disputes}">Отворени приговори</a></p>
     </section>
 
+    <p><a th:href="@{/matches}">Спортски натпревари</a></p>
+
     <form th:action="@{/logout}" method="post">
         <button type="submit">Одјави се</button>
     </form>

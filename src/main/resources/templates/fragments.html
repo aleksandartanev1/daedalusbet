@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav">
+    <a th:href="@{/matches}">Натпревари</a>
+    <a th:href="@{/matches/calendar}">Календар</a>
+    <a th:href="@{/matches/live}">Во живо</a>
+    <a th:href="@{/dashboard}">Моја сметка</a>
+</nav>
+
+<table th:fragment="matchTable(matches)">
+    <thead>
+    <tr>
+        <th>Почеток</th>
+        <th>Натпреварување</th>
+        <th>Натпревар</th>
+        <th>Резултат</th>
+        <th>Статус</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="m : ${matches}">
+        <td th:text="${#temporals.format(m.startTimeDate, 'dd.MM.yyyy HH:mm')}"></td>
+        <td th:text="${m.competition.name}"></td>
+        <td><a th:href="@{/matches/{id}(id=${m.eventId})}" th:text="${m.homeClub.name + ' – ' + m.awayClub.name}"></a></td>
+        <td th:text="${m.hasScore() ? m.homeScore + ' : ' + m.awayScore : '–'}"></td>
+        <td th:text="#{${'event.status.' + m.status}}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

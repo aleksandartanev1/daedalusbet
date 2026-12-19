@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${match.homeClub.name + ' – ' + match.awayClub.name + ' – DaedalusBet'}"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <h1 th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></h1>
+    <p>
+        <span th:text="${match.competition.name}"></span>,
+        <span th:text="${#temporals.format(match.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span>,
+        <span th:text="#{${'event.status.' + match.status}}"></span>
+    </p>
+    <p th:if="${match.hasScore()}">Резултат: <strong th:text="${match.homeScore + ' : ' + match.awayScore}"></strong></p>
+
+    <h2>Отворени пазари</h2>
+    <p th:if="${optionsByMarket.isEmpty()}">Нема отворени пазари за овој натпревар.</p>
+    <section th:each="entry : ${optionsByMarket}">
+        <h3 th:text="${entry.key.name}"></h3>
+        <table>
+            <tr th:each="o : ${entry.value}">
+                <td th:text="${o.name}"></td>
+                <td th:text="${o.odds}"></td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Во живо – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <h1>Натпревари во живо</h1>
+    <p><a th:href="@{/matches/live}">Освежи</a></p>
+
+    <p th:if="${matches.isEmpty()}">Во моментов нема натпревари во живо.</p>
+    <th:block th:unless="${matches.isEmpty()}">
+        <div th:replace="~{fragments :: matchTable(${matches})}"></div>
+    </th:block>
+</main>
+</body>
+</html>
