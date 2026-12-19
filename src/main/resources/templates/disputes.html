@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Отворени приговори – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Отворени приговори</h1>
+    <p th:if="${disputes.isEmpty()}">Нема отворени приговори.</p>
+    <section th:each="d : ${disputes}">
+        <h2><a th:href="@{/admin/disputes/{id}(id=${d.disputeId})}" th:text="${d.event.name}"></a></h2>
+        <p><span th:text="${d.raisedBy.username}"></span>,
+            <span th:text="${#temporals.format(d.createdAt, 'dd.MM.yyyy HH:mm')}"></span></p>
+        <p th:text="${d.reason}"></p>
+    </section>
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>
