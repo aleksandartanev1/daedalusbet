@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои приговори – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Мои приговори</h1>
+    <p><a th:href="@{/disputes/new}">Поднеси приговор</a></p>
+
+    <p th:if="${disputes.isEmpty()}">Немате поднесено приговори.</p>
+    <table th:unless="${disputes.isEmpty()}">
+        <thead>
+        <tr><th>Приговор</th><th>Настан</th><th>Статус</th><th>Поднесен</th><th>Разгледан</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="dispute : ${disputes}">
+            <td><a th:href="@{/disputes/{id}(id=${dispute.disputeId})}" th:text="${'#' + dispute.disputeId}"></a></td>
+            <td th:text="${dispute.event.name}"></td>
+            <td th:text="#{${'dispute.status.' + dispute.status}}"></td>
+            <td th:text="${#temporals.format(dispute.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${dispute.reviewedAt != null ? #temporals.format(dispute.reviewedAt, 'dd.MM.yyyy HH:mm') : '–'}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>
