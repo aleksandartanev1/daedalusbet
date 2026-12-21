@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Моја сметка – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Моја сметка</h1>
+    <p class="success" th:if="${param.limit}">Дневниот лимит е зачуван.</p>
+    <p class="success" th:if="${param.profile}">Профилот е зачуван.</p>
+    <p class="success" th:if="${param.password}">Лозинката е променета.</p>
+
+    <h2>Дневен лимит</h2>
+    <form th:action="@{/account/limit}" th:object="${limitForm}" method="post">
+        <label for="dailyLimit">Дневен лимит (Daedalium)</label>
+        <input type="number" th:field="*{dailyLimit}" min="0.01" step="0.01" required>
+        <p class="error" th:errors="*{dailyLimit}"></p>
+        <button type="submit">Зачувај лимит</button>
+    </form>
+
+    <h2>Профил</h2>
+    <p>Датум на раѓање: <span th:text="${#temporals.format(customer.dateOfBirth, 'dd.MM.yyyy')}"></span></p>
+    <form th:action="@{/account/profile}" th:object="${profileForm}" method="post">
+        <label for="username">Корисничко име</label>
+        <input type="text" th:field="*{username}" minlength="3" maxlength="30" autocomplete="username" required>
+        <p class="error" th:errors="*{username}"></p>
+
+        <label for="email">Е-пошта</label>
+        <input type="email" th:field="*{email}" maxlength="255" autocomplete="email" required>
+        <p class="error" th:errors="*{email}"></p>
+
+        <button type="submit">Зачувај профил</button>
+    </form>
+
+    <h2>Лозинка</h2>
+    <form th:action="@{/account/password}" th:object="${passwordForm}" method="post">
+        <label for="currentPassword">Тековна лозинка</label>
+        <input type="password" th:field="*{currentPassword}" autocomplete="current-password" required>
+        <p class="error" th:errors="*{currentPassword}"></p>
+
+        <label for="newPassword">Нова лозинка</label>
+        <input type="password" th:field="*{newPassword}" minlength="8" autocomplete="new-password" required>
+        <p class="error" th:errors="*{newPassword}"></p>
+
+        <label for="confirmPassword">Потврди нова лозинка</label>
+        <input type="password" th:field="*{confirmPassword}" minlength="8" autocomplete="new-password" required>
+        <p class="error" th:errors="*{confirmPassword}"></p>
+
+        <button type="submit">Промени лозинка</button>
+    </form>
+
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>
