@@ -22,7 +22,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/register", "/login", "/error", "/css/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/matches/**").permitAll()
-                        .requestMatchers("/bets/**").hasRole("CUSTOMER")
+                        .requestMatchers("/bets/**", "/transactions/**", "/stats/**").hasRole("CUSTOMER")
                         .requestMatchers("/admin/disputes/**").hasRole("ADMIN")
                         .requestMatchers("/manage/**").hasRole("ODDS_MANAGER")
                         .anyRequest().authenticated()

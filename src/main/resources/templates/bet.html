@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Тикет – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Тикет #<span th:text="${bet.betId}"></span></h1>
+    <p><span th:text="${#temporals.format(bet.timePlaced, 'dd.MM.yyyy HH:mm')}"></span> –
+        <span th:text="#{${'bet.status.' + bet.status}}"></span></p>
+
+    <table>
+        <thead>
+        <tr><th>Настан</th><th>Пазар</th><th>Исход</th><th>Коефициент</th><th>Резултат</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="selection : ${bet.selections}">
+            <td th:text="${selection.option.market.event.name}"></td>
+            <td th:text="${selection.option.market.name}"></td>
+            <td th:text="${selection.option.name}"></td>
+            <td th:text="${selection.oddsAtPlacement}"></td>
+            <td th:text="#{${'option.result.' + selection.option.result}}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p>Влог: <span th:text="${bet.stake}"></span></p>
+    <p>Вкупен коефициент: <span th:text="${bet.totalOdds}"></span></p>
+    <p>Можна исплата: <span th:text="${bet.potentialPayout}"></span></p>
+
+    <h2>Трансакции</h2>
+    <ul>
+        <li th:each="transaction : ${transactions}">
+            <span th:text="${#temporals.format(transaction.timestamp, 'dd.MM.yyyy HH:mm')}"></span>
+            <span th:text="#{${'transaction.type.' + transaction.type}}"></span>:
+            <strong th:text="${(transaction.type.debit ? '-' : '+') + transaction.amount}"></strong>
+        </li>
+    </ul>
+
+    <p><a th:href="@{/bets}">Мои облози</a> · <a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

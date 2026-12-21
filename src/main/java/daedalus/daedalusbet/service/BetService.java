@@ -58,16 +58,6 @@ public class BetService {
         return bet;
     }
 
-    @Transactional(readOnly = true)
-    public List<Bet> bets(Customer customer) {
-        return betRepository.findByCustomerOrderByTimePlacedDesc(customer);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Transaction> transactions(Customer customer) {
-        return transactionRepository.findByCustomerOrderByTimestampDesc(customer);
-    }
-
     private static boolean isOpen(Event event) {
         return event.getMarkets().stream().anyMatch(BettingMarket::isBettable);
     }
