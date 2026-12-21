@@ -18,6 +18,29 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     List<Transaction> findByCustomerOrderByTimestampDesc(Customer customer);
 
+    List<Transaction> findByCustomerOrderByTimestampDescTransactionIdDesc(Customer customer);
+
+    List<Transaction> findByBetOrderByTimestamp(Bet bet);
+
+    @Query("""
+            select t from Transaction t
+            where t.customer = :customer and t.timestamp >= :from and t.timestamp < :to
+            order by t.timestamp, t.transactionId
+            """)
+    List<Transaction> findInPeriod(@Param("customer") Customer customer,
+                                   @Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    @Query("""
+            select new daedalus.daedalusbet.service.ReportRows$TransactionsByType(t.type, count(t), sum(t.amount))
+            from Transaction t
+            where t.customer = :customer and t.timestamp >= :from and t.timestamp < :to
+            group by t.type
+            order by t.type
+            """)
+    List<ReportRows.TransactionsByType> transactionsByType(@Param("customer") Customer customer,
+                                                           @Param("from") LocalDateTime from,
+                                                           @Param("to") LocalDateTime to);
+
     @Query("""
             select coalesce(sum(t.amount), 0) from Transaction t
             where t.customer = :customer and t.type = :type and t.timestamp >= :since

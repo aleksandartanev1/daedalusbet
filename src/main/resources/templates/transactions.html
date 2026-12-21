@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Паричник – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Паричник</h1>
+    <p>Салдо: <span th:text="${customer.balance}"></span> Daedalium</p>
+    <p>Дневен лимит: <span th:text="${customer.dailyLimit} ?: 'нема'"></span></p>
+
+    <h2>Преземи историја</h2>
+    <form class="filters" th:action="@{/transactions/export}" method="get">
+        <div>
+            <label for="from">Од</label>
+            <input type="date" id="from" name="from" th:value="${from}" required>
+        </div>
+        <div>
+            <label for="to">До</label>
+            <input type="date" id="to" name="to" th:value="${to}" required>
+        </div>
+        <div>
+            <button type="submit">Преземи CSV</button>
+        </div>
+    </form>
+
+    <h2>Трансакции</h2>
+    <p th:if="${transactions.isEmpty()}">Немате трансакции.</p>
+    <table th:unless="${transactions.isEmpty()}">
+        <thead>
+        <tr><th>Датум</th><th>Тип</th><th>Износ</th><th>Тикет</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="transaction : ${transactions}">
+            <td th:text="${#temporals.format(transaction.timestamp, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="#{${'transaction.type.' + transaction.type}}"></td>
+            <td th:text="${(transaction.type.debit ? '-' : '+') + transaction.amount}"></td>
+            <td>
+                <a th:if="${transaction.bet}" th:href="@{/bets/{id}(id=${transaction.bet.betId})}"
+                   th:text="${'#' + transaction.bet.betId}"></a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p><a th:href="@{/stats}">Статистика</a> · <a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

@@ -12,12 +12,33 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface BetRepository extends JpaRepository<Bet, Long> {
 
     List<Bet> findByCustomerOrderByTimePlacedDesc(Customer customer);
 
     List<Bet> findByStatus(BetStatus status);
+
+    Optional<Bet> findByBetIdAndCustomer(Long betId, Customer customer);
+
+    @Query("""
+            select new daedalus.daedalusbet.service.ReportRows$BetsByStatus(b.status, count(b), sum(b.stake))
+            from Bet b
+            where b.customer = :customer
+            group by b.status
+            order by b.status
+            """)
+    List<ReportRows.BetsByStatus> betsByStatus(@Param("customer") Customer customer);
+
+    @Query("""
+            select new daedalus.daedalusbet.service.ReportRows$BetsByStatus(b.status, count(b), sum(b.stake))
+            from Bet b
+            where b.customer = :customer and b.timePlaced >= :from and b.timePlaced < :to
+            group by b.status
+            """)
+    List<ReportRows.BetsByStatus> betsByStatus(@Param("customer") Customer customer,
+                                               @Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
     @Query("select count(s) > 0 from BetSelection s where s.option.market.event = :event")
     boolean existsSelectionOnEvent(@Param("event") Event event);

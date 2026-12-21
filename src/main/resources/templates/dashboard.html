@@ -15,7 +15,20 @@
         <p>Улога: Клиент</p>
         <p>Салдо: <span th:text="${customer.balance}"></span> Daedalium</p>
         <p>Дневен лимит: <span th:text="${customer.dailyLimit} ?: 'нема'"></span></p>
+        <table th:unless="${betStats.isEmpty()}">
+            <thead>
+            <tr><th>Статус</th><th>Тикети</th><th>Влог</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${betStats}">
+                <td th:text="#{${'bet.status.' + row.status}}"></td>
+                <td th:text="${row.count}"></td>
+                <td th:text="${row.staked}"></td>
+            </tr>
+            </tbody>
+        </table>
         <p><a th:href="@{/bets/new}">Нов облог</a> · <a th:href="@{/bets}">Мои облози</a></p>
+        <p><a th:href="@{/transactions}">Паричник</a> · <a th:href="@{/stats}">Статистика</a></p>
     </section>
 
     <section th:if="${employee}">

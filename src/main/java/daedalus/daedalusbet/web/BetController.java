@@ -1,6 +1,5 @@
 package daedalus.daedalusbet.web;
 
-import daedalus.daedalusbet.model.Customer;
 import daedalus.daedalusbet.service.BetService;
 import daedalus.daedalusbet.service.BettingException;
 import daedalus.daedalusbet.service.CurrentUserService;
@@ -40,15 +39,6 @@ public class BetController {
             }
         }
         return showForm(model);
-    }
-
-    @GetMapping("/bets")
-    public String bets(Model model) {
-        Customer customer = currentUserService.requireCustomer();
-        model.addAttribute("customer", customer);
-        model.addAttribute("bets", betService.bets(customer));
-        model.addAttribute("transactions", betService.transactions(customer));
-        return "bets";
     }
 
     private String showForm(Model model) {

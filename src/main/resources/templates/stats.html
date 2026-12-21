@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Лична статистика</h1>
+
+    <form class="filters" th:action="@{/stats}" method="get">
+        <div>
+            <label for="from">Од</label>
+            <input type="date" id="from" name="from" th:value="${from}" required>
+        </div>
+        <div>
+            <label for="to">До</label>
+            <input type="date" id="to" name="to" th:value="${to}" required>
+        </div>
+        <div>
+            <button type="submit">Прикажи</button>
+        </div>
+    </form>
+
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <section th:if="${stats}">
+        <table>
+            <tbody>
+            <tr><th>Тикети</th><td th:text="${stats.tickets}"></td></tr>
+            <tr><th>Добиени</th><td th:text="${stats.won}"></td></tr>
+            <tr><th>Загубени</th><td th:text="${stats.lost}"></td></tr>
+            <tr><th>Отворени</th><td th:text="${stats.open}"></td></tr>
+            <tr><th>Поништени</th><td th:text="${stats.voided}"></td></tr>
+            <tr><th>Исплатени предвреме</th><td th:text="${stats.cashedOut}"></td></tr>
+            <tr><th>Вкупен влог</th><td th:text="${stats.totalStake}"></td></tr>
+            <tr><th>Успешност</th><td th:text="${stats.successPercent != null ? stats.successPercent + ' %' : '–'}"></td></tr>
+            </tbody>
+        </table>
+
+        <h2>Трансакции по тип</h2>
+        <p th:if="${stats.transactions.isEmpty()}">Нема трансакции во овој период.</p>
+        <table th:unless="${stats.transactions.isEmpty()}">
+            <thead>
+            <tr><th>Тип</th><th>Број</th><th>Износ</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${stats.transactions}">
+                <td th:text="#{${'transaction.type.' + row.type}}"></td>
+                <td th:text="${row.count}"></td>
+                <td th:text="${row.amount}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p><a th:href="@{/transactions}">Паричник</a> · <a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>
