@@ -17,6 +17,10 @@ public interface DisputeRepository extends JpaRepository<Dispute, Long> {
 
     List<Dispute> findByStatusOrderByCreatedAt(DisputeStatus status);
 
+    List<Dispute> findByRaisedByOrderByCreatedAtDesc(Customer raisedBy);
+
+    Optional<Dispute> findByDisputeIdAndRaisedBy(Long disputeId, Customer raisedBy);
+
     List<Dispute> findByEventAndRaisedByOrderByCreatedAtDesc(RealLifeEvent event, Customer raisedBy);
 
     boolean existsByEventAndRaisedByAndStatus(RealLifeEvent event, Customer raisedBy, DisputeStatus status);

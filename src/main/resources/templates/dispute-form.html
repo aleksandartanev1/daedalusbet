@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Нов приговор – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Поднеси приговор</h1>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+    <p th:if="${events.isEmpty()}">Нема разрешени настани за кои може да се поднесе приговор.</p>
+
+    <form th:unless="${events.isEmpty()}" th:action="@{/disputes/new}" method="get">
+        <label for="eventId">Настан</label>
+        <select id="eventId" name="eventId" onchange="this.form.submit()">
+            <option value="">Изберете настан</option>
+            <option th:each="e : ${events}" th:value="${e.eventId}" th:text="${e.name}"
+                    th:selected="${e.eventId == form.eventId}"></option>
+        </select>
+    </form>
+
+    <section th:if="${event}">
+        <h2 th:text="${event.name}"></h2>
+        <p>Разрешен: <span th:text="${#temporals.format(event.resolvedAt, 'dd.MM.yyyy HH:mm')}"></span></p>
+        <p>Правила: <span th:text="${event.rules}"></span></p>
+        <p>Официјален извор: <span th:text="${event.resolutionSource}"></span></p>
+        <p>Белешка за исходот: <span th:text="${event.outcomeNote}"></span></p>
+
+        <form th:action="@{/disputes/new}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{eventId}">
+            <label for="reason">Образложение</label>
+            <textarea th:field="*{reason}" rows="5" maxlength="1000" required></textarea>
+            <button type="submit">Поднеси приговор</button>
+        </form>
+    </section>
+
+    <p><a th:href="@{/disputes}">Мои приговори</a> · <a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

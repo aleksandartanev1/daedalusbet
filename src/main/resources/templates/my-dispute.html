@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Приговор – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Приговор #<span th:text="${dispute.disputeId}"></span></h1>
+    <p class="success" th:if="${param.raised}" th:text="#{dispute.raised}"></p>
+
+    <p>Настан: <strong th:text="${dispute.event.name}"></strong></p>
+    <p>Статус: <span th:text="#{${'dispute.status.' + dispute.status}}"></span></p>
+    <p>Поднесен: <span th:text="${#temporals.format(dispute.createdAt, 'dd.MM.yyyy HH:mm')}"></span></p>
+    <p>Разгледан: <span th:text="${dispute.reviewedAt != null ? #temporals.format(dispute.reviewedAt, 'dd.MM.yyyy HH:mm') : '–'}"></span></p>
+
+    <h2>Образложение</h2>
+    <p th:text="${dispute.reason}"></p>
+
+    <h2>Правила на настанот</h2>
+    <p th:text="${dispute.event.rules}"></p>
+    <p>Официјален извор: <span th:text="${dispute.event.resolutionSource}"></span></p>
+    <p>Белешка за исходот: <span th:text="${dispute.event.outcomeNote} ?: '–'"></span></p>
+
+    <p><a th:href="@{/disputes}">Мои приговори</a> · <a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

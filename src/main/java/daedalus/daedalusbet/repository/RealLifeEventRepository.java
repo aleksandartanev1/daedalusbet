@@ -1,5 +1,6 @@
 package daedalus.daedalusbet.repository;
 
+import daedalus.daedalusbet.model.EventStatus;
 import daedalus.daedalusbet.model.RealLifeEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +18,8 @@ public interface RealLifeEventRepository extends JpaRepository<RealLifeEvent, Lo
     List<RealLifeEvent> findByTopic(Long topicId);
 
     List<RealLifeEvent> findByResolvedByIsNullOrderByClosesAt();
+
+    List<RealLifeEvent> findByResolvedAtIsNotNullAndStatusOrderByResolvedAtDesc(EventStatus status);
 
     List<RealLifeEvent> findByResolvedAtGreaterThanEqualAndResolvedAtLessThanOrderByResolvedAt(
             LocalDateTime from, LocalDateTime to);

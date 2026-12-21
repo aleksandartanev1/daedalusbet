@@ -18,6 +18,7 @@ public class DisputeService {
     private final CustomerRepository customerRepository;
     private final EmployeeRepository employeeRepository;
     private final EventRepository eventRepository;
+    private final RealLifeEventRepository realLifeEventRepository;
     private final BetRepository betRepository;
     private final CurrentUserService currentUserService;
     private final EventCorrectionService eventCorrectionService;
@@ -32,18 +33,33 @@ public class DisputeService {
                 .filter(RealLifeEvent.class::isInstance)
                 .map(RealLifeEvent.class::cast)
                 .orElseThrow(() -> new BettingException("error.event.missing"));
-        LocalDateTime now = LocalDateTime.now();
-        if (!event.isResolved() || event.getResolvedAt() == null
-                || event.getResolutionDeadline() == null || now.isAfter(event.getResolutionDeadline())) {
-            throw new BettingException("dispute.error.deadline");
-        }
-        if (!betRepository.existsSelectionOnEventAndCustomer(event, customer)) {
-            throw new BettingException("dispute.error.no.bet");
+        if (!isDisputable(event)) {
+            throw new BettingException("dispute.error.event.unresolved");
         }
         if (disputeRepository.existsByEventAndRaisedByAndStatus(event, customer, DisputeStatus.OPEN)) {
             throw new BettingException("dispute.error.already.open");
         }
-        return disputeRepository.save(new Dispute(customer, event, cleanReason, now));
+        return disputeRepository.save(new Dispute(customer, event, cleanReason, LocalDateTime.now()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<RealLifeEvent> disputableEvents() {
+        return realLifeEventRepository.findByResolvedAtIsNotNullAndStatusOrderByResolvedAtDesc(EventStatus.FINISHED);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Dispute> myDisputes() {
+        return disputeRepository.findByRaisedByOrderByCreatedAtDesc(currentUserService.requireCustomer());
+    }
+
+    @Transactional(readOnly = true)
+    public Dispute myDispute(Long disputeId) {
+        return disputeRepository.findByDisputeIdAndRaisedBy(disputeId, currentUserService.requireCustomer())
+                .orElseThrow(() -> new BettingException("dispute.error.missing"));
+    }
+
+    private static boolean isDisputable(RealLifeEvent event) {
+        return event.isResolved() && event.getResolvedAt() != null && event.getStatus() == EventStatus.FINISHED;
     }
 
     @Transactional(readOnly = true)
