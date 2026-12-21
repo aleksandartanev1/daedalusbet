@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пазари и коефициенти – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Пазари и коефициенти</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><a th:href="@{/manage/markets/new}">Нов пазар</a></p>
+    <p th:if="${markets.isEmpty()}">Нема активни пазари.</p>
+
+    <table th:unless="${markets.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Настан</th>
+            <th>Пазар</th>
+            <th>Исходи</th>
+            <th>Статус</th>
+            <th>Акции</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${markets}">
+            <td th:text="${m.event.name}"></td>
+            <td th:text="${m.name}"></td>
+            <td>
+                <span th:each="o : ${m.options}">
+                    <span th:text="${o.name}"></span> <strong th:text="${o.odds}"></strong>&nbsp;&nbsp;
+                </span>
+            </td>
+            <td th:text="#{${'market.status.' + m.status}}"></td>
+            <td>
+                <a th:href="@{/manage/markets/{id}/odds(id=${m.marketId})}">Коефициенти</a>
+                <form th:if="${m.status.name() == 'OPEN'}" method="post"
+                      th:action="@{/manage/markets/{id}/suspend(id=${m.marketId})}">
+                    <button type="submit">Затвори привремено</button>
+                </form>
+                <form th:if="${m.status.name() == 'SUSPENDED'}" method="post"
+                      th:action="@{/manage/markets/{id}/reopen(id=${m.marketId})}">
+                    <button type="submit">Отвори повторно</button>
+                </form>
+                <a th:href="@{/manage/markets/{id}/void(id=${m.marketId})}">Поништи</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

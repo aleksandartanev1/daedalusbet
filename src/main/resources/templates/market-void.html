@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Поништување на пазар – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Поништување на пазар</h1>
+    <p><strong th:text="${market.event.name}"></strong> – <span th:text="${market.name}"></span></p>
+    <p>Статус: <span th:text="#{${'market.status.' + market.status}}"></span></p>
+    <p>Засегнати тикети: <strong th:text="${betCount}"></strong>,
+        вкупен влог: <strong th:text="${totalStake}"></strong> Daedalium</p>
+    <p>Сите исходи на пазарот стануваат поништени. Тикет со само овој избор се враќа во целост,
+        а кај комбиниран тикет поништениот избор се смета со коефициент 1.00.</p>
+
+    <form th:action="@{/manage/markets/{id}/void(id=${market.marketId})}" method="post">
+        <button type="submit">Потврди поништување</button>
+    </form>
+    <p><a th:href="@{/manage/markets}">Откажи</a></p>
+</main>
+</body>
+</html>

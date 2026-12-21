@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Коефициенти – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1 th:text="${market.event.name}"></h1>
+    <h2 th:text="${market.name}"></h2>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+    <p>Новите коефициенти важат само за идни облози. Веќе поставените тикети ги задржуваат своите коефициенти.</p>
+
+    <form th:action="@{/manage/markets/{id}/odds(id=${market.marketId})}" method="post">
+        <label th:each="o : ${market.options}">
+            <span th:text="${o.name}"></span>
+            <input type="number" th:name="|odds[${o.optionId}]|" th:value="${form.odds.get(o.optionId)}"
+                   min="1.01" step="0.01" required>
+        </label>
+        <button type="submit">Зачувај коефициенти</button>
+    </form>
+    <p><a th:href="@{/manage/markets}">Назад кон пазарите</a></p>
+</main>
+</body>
+</html>

@@ -21,6 +21,7 @@
     <section th:if="${employee}">
         <p>Улога: <span th:text="#{${'role.' + employee.role}}"></span></p>
         <p th:if="${employee.role.name() == 'ADMIN'}"><a th:href="@{/admin/disputes}">Отворени приговори</a></p>
+        <p th:if="${employee.role.name() == 'ODDS_MANAGER'}"><a th:href="@{/manage/markets}">Пазари и коефициенти</a></p>
     </section>
 
     <p><a th:href="@{/matches}">Спортски натпревари</a></p>
