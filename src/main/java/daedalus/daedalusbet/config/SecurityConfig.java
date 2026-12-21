@@ -24,6 +24,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/matches/**").permitAll()
                         .requestMatchers("/bets/**").hasRole("CUSTOMER")
                         .requestMatchers("/admin/disputes/**").hasRole("ADMIN")
+                        .requestMatchers("/manage/**").hasRole("ODDS_MANAGER")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -84,7 +84,7 @@ public class EventCorrectionService {
         }
     }
 
-    private void resettle(Bet bet, LocalDateTime now) {
+    void resettle(Bet bet, LocalDateTime now) {
         if (bet.getStatus() == BetStatus.CASHED_OUT) {
             return;
         }

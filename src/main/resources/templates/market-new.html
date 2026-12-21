@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Нов пазар – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Нов пазар</h1>
+    <p class="error" th:if="${errors.get('global')}" th:text="#{${errors.get('global')}}"></p>
+    <p th:if="${events.isEmpty()}">Нема настани за кои може да се креира пазар.</p>
+
+    <form th:unless="${events.isEmpty()}" th:action="@{/manage/markets/new}" method="get">
+        <label for="eventId">Настан</label>
+        <select id="eventId" name="eventId" required>
+            <option value="">– изберете –</option>
+            <option th:each="e : ${events}" th:value="${e.eventId}" th:text="${e.name}"
+                    th:selected="${e.eventId == form.eventId}"></option>
+        </select>
+        <p class="error" th:if="${errors.get('eventId')}" th:text="#{${errors.get('eventId')}}"></p>
+
+        <th:block th:if="${form.eventId != null and !types.isEmpty()}">
+            <label for="type">Тип на пазар</label>
+            <select id="type" name="type" required>
+                <option value="">– изберете –</option>
+                <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.marketName}"
+                        th:selected="${t == form.type}"></option>
+            </select>
+        </th:block>
+        <p th:if="${form.eventId != null and types.isEmpty()}">Овој настан ги има сите можни пазари.</p>
+        <p class="error" th:if="${errors.get('type')}" th:text="#{${errors.get('type')}}"></p>
+        <button type="submit">Продолжи</button>
+    </form>
+
+    <form th:if="${showOdds}" th:action="@{/manage/markets/new}" method="post">
+        <input type="hidden" name="eventId" th:value="${form.eventId}">
+        <input type="hidden" name="type" th:value="${form.type.name()}">
+        <h2 th:text="${form.type.marketName}"></h2>
+        <label th:each="name, i : ${form.type.options}">
+            <span th:text="${name}"></span>
+            <input type="number" th:name="|odds[${i.index}]|" min="1.01" step="0.01" required
+                   th:value="${form.odds.size() > i.index ? form.odds.get(i.index) : null}">
+        </label>
+        <p class="error" th:if="${errors.get('odds')}" th:text="#{${errors.get('odds')}}"></p>
+        <label for="description">Опис (незадолжително)</label>
+        <input type="text" id="description" name="description" th:value="${form.description}" maxlength="500">
+        <button type="submit">Креирај пазар</button>
+    </form>
+    <p><a th:href="@{/manage/markets}">Назад кон пазарите</a></p>
+</main>
+</body>
+</html>
