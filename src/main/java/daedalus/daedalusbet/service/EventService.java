@@ -23,6 +23,7 @@ public class EventService {
     private final BetOptionRepository optionRepository;
     private final CompetitionRepository competitionRepository;
     private final TopicRepository topicRepository;
+    private final PerformsRepository performsRepository;
 
     public List<Match> liveMatches() {
         return matchRepository.findByStatusInOrderByStartTimeDate(List.of(EventStatus.LIVE));
@@ -95,6 +96,10 @@ public class EventService {
 
     public Optional<Match> findMatch(Long id) {
         return matchRepository.findById(id);
+    }
+
+    public List<Performs> performances(Match match) {
+        return performsRepository.findByMatch(match);
     }
 
     public List<BetOption> openOptions(Long eventId) {
