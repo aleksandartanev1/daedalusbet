@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Светски настани – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <h1>Светски настани</h1>
+
+    <div class="tabs">
+        <a th:href="@{/events}" aria-current="page">Сите настани</a>
+        <a th:href="@{/events/archive}">Архива</a>
+    </div>
+
+    <form class="filters" th:action="@{/events}" method="get">
+        <div>
+            <label for="topicId">Тема</label>
+            <select id="topicId" name="topicId">
+                <option value="">Сите</option>
+                <option th:each="t : ${topics}" th:value="${t.topicId}" th:text="${t.name}"
+                        th:selected="${t.topicId == topicId}"></option>
+            </select>
+        </div>
+        <button type="submit">Пребарај</button>
+    </form>
+
+    <p th:if="${events.isEmpty()}">Нема настани за избраната тема.</p>
+    <table th:unless="${events.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Настан</th>
+            <th>Статус</th>
+            <th>Облози до</th>
+            <th>Рок за разрешување</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${events}">
+            <td><a th:href="@{/events/{id}(id=${e.eventId})}" th:text="${e.name}"></a></td>
+            <td th:text="#{${'event.status.' + e.status}}"></td>
+            <td th:text="${#temporals.format(e.closesAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${#temporals.format(e.resolutionDeadline, 'dd.MM.yyyy HH:mm')}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

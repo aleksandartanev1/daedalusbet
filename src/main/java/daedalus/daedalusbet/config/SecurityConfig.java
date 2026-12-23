@@ -20,8 +20,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/register", "/login", "/error", "/css/**", "/images/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/matches/**").permitAll()
+                        .requestMatchers("/", "/register", "/login", "/error", "/css/**", "/images/**", "/favicon.ico").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/matches/**", "/events/**").permitAll()
                         .requestMatchers("/bets/**", "/transactions/**", "/stats/**", "/account/**", "/disputes/**").hasRole("CUSTOMER")
                         .requestMatchers("/admin/disputes/**").hasRole("ADMIN")
                         .requestMatchers("/manage/**").hasRole("ODDS_MANAGER")

@@ -13,7 +13,7 @@ public interface TopicRepository extends JpaRepository<Topic, Long> {
     @Query("select s from Sport s order by s.topicId")
     List<Sport> findAllSports();
 
-    @Query("select t from RealLifeTopic t order by t.topicId")
+    @Query("select t from RealLifeTopic t order by t.name")
     List<RealLifeTopic> findAllRealLifeTopics();
 
     boolean existsByNameIgnoreCase(String name);
