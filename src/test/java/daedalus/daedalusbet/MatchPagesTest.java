@@ -117,7 +117,10 @@ class MatchPagesTest {
                 .andExpect(content().string(containsString("2 : 1")))
                 .andExpect(content().string(not(containsString("Arsenal – Brighton"))));
 
-        em.find(Match.class, live.getEventId()).setStatus(EventStatus.FINISHED);
+        em.createQuery("select m from Match m where m.status = :status", Match.class)
+                .setParameter("status", EventStatus.LIVE)
+                .getResultList()
+                .forEach(m -> m.setStatus(EventStatus.FINISHED));
         mvc.perform(get("/matches/live"))
                 .andExpect(content().string(containsString("нема натпревари во живо")));
     }
