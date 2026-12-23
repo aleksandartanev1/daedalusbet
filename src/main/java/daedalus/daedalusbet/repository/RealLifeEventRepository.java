@@ -13,13 +13,16 @@ public interface RealLifeEventRepository extends JpaRepository<RealLifeEvent, Lo
     @Query("""
             select distinct e from RealLifeEvent e left join e.topics t
             where :topicId is null or t.topicId = :topicId
-            order by e.closesAt
+            order by e.closesAt desc
             """)
     List<RealLifeEvent> findByTopic(Long topicId);
 
     List<RealLifeEvent> findByResolvedByIsNullOrderByClosesAt();
 
     List<RealLifeEvent> findByResolvedAtIsNotNullAndStatusOrderByResolvedAtDesc(EventStatus status);
+
+    List<RealLifeEvent> findByStatusAndResolvedAtGreaterThanEqualAndResolvedAtLessThanOrderByResolvedAtDesc(
+            EventStatus status, LocalDateTime from, LocalDateTime to);
 
     List<RealLifeEvent> findByResolvedAtGreaterThanEqualAndResolvedAtLessThanOrderByResolvedAt(
             LocalDateTime from, LocalDateTime to);

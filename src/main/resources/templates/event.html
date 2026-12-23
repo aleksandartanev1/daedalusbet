@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${event.name + ' – DaedalusBet'}"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <h1 th:text="${event.name}"></h1>
+    <p th:if="${event.description}" th:text="${event.description}"></p>
+
+    <table>
+        <tr>
+            <th>Статус</th>
+            <td th:text="#{${'event.status.' + event.status}}"></td>
+        </tr>
+        <tr>
+            <th>Теми</th>
+            <td><th:block th:each="t, i : ${event.topics}"><th:block th:text="${t.name}"></th:block><th:block
+                    th:unless="${i.last}">, </th:block></th:block></td>
+        </tr>
+        <tr th:if="${event.location}">
+            <th>Локација</th>
+            <td th:text="${event.location}"></td>
+        </tr>
+        <tr>
+            <th>Правила</th>
+            <td th:text="${event.rules}"></td>
+        </tr>
+        <tr>
+            <th>Официјален извор</th>
+            <td th:text="${event.resolutionSource}"></td>
+        </tr>
+        <tr>
+            <th>Облози до</th>
+            <td th:text="${#temporals.format(event.closesAt, 'dd.MM.yyyy HH:mm')}"></td>
+        </tr>
+        <tr>
+            <th>Рок за разрешување</th>
+            <td th:text="${#temporals.format(event.resolutionDeadline, 'dd.MM.yyyy HH:mm')}"></td>
+        </tr>
+        <tr th:if="${event.resolvedAt}">
+            <th>Разрешен</th>
+            <td th:text="${#temporals.format(event.resolvedAt, 'dd.MM.yyyy HH:mm')}"></td>
+        </tr>
+        <tr th:if="${event.outcomeNote}">
+            <th>Образложение</th>
+            <td th:text="${event.outcomeNote}"></td>
+        </tr>
+    </table>
+
+    <h2>Исходи</h2>
+    <p th:if="${event.markets.isEmpty()}">Нема пазари за овој настан.</p>
+    <section th:each="m : ${event.markets}">
+        <h3 th:text="${m.name + ' (' + #messages.msg('market.status.' + m.status) + ')'}"></h3>
+        <table>
+            <thead>
+            <tr>
+                <th>Исход</th>
+                <th>Коефициент</th>
+                <th>Резултат</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${m.options}">
+                <td th:text="${o.name}"></td>
+                <td th:text="${o.odds}"></td>
+                <td th:text="#{${'option.result.' + o.result}}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -21,7 +21,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/register", "/login", "/error", "/css/**", "/images/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/matches/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/matches/**", "/events/**").permitAll()
                         .requestMatchers("/bets/**", "/transactions/**", "/stats/**", "/account/**", "/disputes/**").hasRole("CUSTOMER")
                         .requestMatchers("/admin/disputes/**").hasRole("ADMIN")
                         .requestMatchers("/manage/**").hasRole("ODDS_MANAGER")
