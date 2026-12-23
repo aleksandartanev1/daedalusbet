@@ -37,4 +37,6 @@ DaedalusBet will be a web application that works on both desktop and mobile brow
 
 `src/main/resources/data.sql` is loaded only into the in-memory H2 database. It contains the same data as `data_load.sql`, but the two scheduled matches always start 3 and 4 days after the application starts.
 
+`database/data_load.sql` deletes all existing rows before loading. To add the UC0003 lineups and live match to a database that is already in use, run `database/uc0003_data.sql` instead.
+
 All users from the script have the password `daedalus123`, for example `petar_k` (client), `odds_ivana` (odds manager) and `admin_anna` (administrator).
