@@ -71,10 +71,16 @@ public class MatchController {
     }
 
     @GetMapping("/{id}")
-    public String match(@PathVariable Long id, Model model) {
+    public String match(@PathVariable Long id,
+                        @RequestParam(defaultValue = "markets") String tab,
+                        Model model) {
         Match match = eventService.findMatch(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("match", match);
+        model.addAttribute("tab", tab);
+        model.addAttribute("clubs", List.of(match.getHomeClub(), match.getAwayClub()));
+        model.addAttribute("playersByClub", eventService.performances(match).stream()
+                .collect(Collectors.groupingBy(p -> p.getClub().getClubId())));
         model.addAttribute("optionsByMarket", eventService.openOptions(id).stream()
                 .collect(Collectors.groupingBy(BetOption::getMarket, LinkedHashMap::new, Collectors.toList())));
         return "match";

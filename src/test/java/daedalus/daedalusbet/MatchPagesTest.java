@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -99,6 +100,34 @@ class MatchPagesTest {
     }
 
     @Test
+    void statsAndLineupsShowPlayersByClub() throws Exception {
+        performs("Ana", live.getHomeClub(), true, 90, 2);
+        performs("Boris", live.getHomeClub(), false, 15, 0);
+        performs("Viktor", live.getAwayClub(), true, 77, 1);
+        em.flush();
+        em.clear();
+
+        mvc.perform(get("/matches/" + live.getEventId()).param("tab", "stats"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(stringContainsInOrder(
+                        "<h2>Everton</h2>", "Ana Test", "90", "2", "Boris Test", "<h2>Fulham</h2>", "Viktor Test", "77")))
+                .andExpect(content().string(not(containsString("Test Test"))))
+                .andExpect(content().string(containsString("Освежи")));
+        mvc.perform(get("/matches/" + live.getEventId()).param("tab", "lineups"))
+                .andExpect(content().string(stringContainsInOrder(
+                        "<h2>Everton</h2>", "Ana Test", "Голман", "Стартер", "Boris Test", "Резерва",
+                        "<h2>Fulham</h2>", "Viktor Test", "Стартер")));
+    }
+
+    @Test
+    void statsAndLineupsShowMessageWithoutPlayers() throws Exception {
+        mvc.perform(get("/matches/" + scheduled.getEventId()).param("tab", "stats"))
+                .andExpect(content().string(containsString("нема внесена статистика")));
+        mvc.perform(get("/matches/" + scheduled.getEventId()).param("tab", "lineups"))
+                .andExpect(content().string(containsString("нема внесен состав")));
+    }
+
+    @Test
     void calendarIncludesLastDayAndOnlyScheduledMatches() throws Exception {
         mvc.perform(get("/matches/calendar").param("from", "2026-12-16").param("to", "2026-12-31"))
                 .andExpect(status().isOk())
@@ -158,6 +187,18 @@ class MatchPagesTest {
         Club club = new Club(name, null, null, "England");
         em.persist(club);
         return club;
+    }
+
+    private void performs(String firstName, Club club, boolean started, int minutes, int goals) {
+        Player player = new Player(firstName, "Test", LocalDate.of(2000, 1, 1), "England");
+        player.getPositions().add(Position.GOALKEEPER);
+        em.persist(player);
+        Performs performs = new Performs(em.find(Match.class, live.getEventId()), player,
+                em.find(Club.class, club.getClubId()));
+        performs.setStarted(started);
+        performs.setMinutes(minutes);
+        performs.setGoals(goals);
+        em.persist(performs);
     }
 
     private BettingMarket market(Match match, String name, MarketStatus status) {

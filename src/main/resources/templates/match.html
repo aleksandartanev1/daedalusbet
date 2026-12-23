@@ -12,22 +12,91 @@
     <h1 th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></h1>
     <p>
         <span th:text="${match.competition.name}"></span>,
+        <th:block th:if="${match.round}"><span th:text="${match.round}"></span>,</th:block>
         <span th:text="${#temporals.format(match.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span>,
         <span th:text="#{${'event.status.' + match.status}}"></span>
     </p>
     <p th:if="${match.hasScore()}">Резултат: <strong th:text="${match.homeScore + ' : ' + match.awayScore}"></strong></p>
 
-    <h2>Отворени пазари</h2>
-    <p th:if="${optionsByMarket.isEmpty()}">Нема отворени пазари за овој натпревар.</p>
-    <section th:each="entry : ${optionsByMarket}">
-        <h3 th:text="${entry.key.name}"></h3>
-        <table>
-            <tr th:each="o : ${entry.value}">
-                <td th:text="${o.name}"></td>
-                <td th:text="${o.odds}"></td>
-            </tr>
-        </table>
-    </section>
+    <div class="tabs">
+        <a th:href="@{/matches/{id}(id=${match.eventId})}"
+           th:attr="aria-current=${tab == 'markets' ? 'page' : null}">Пазари</a>
+        <a th:href="@{/matches/{id}(id=${match.eventId}, tab='stats')}"
+           th:attr="aria-current=${tab == 'stats' ? 'page' : null}">Статистика</a>
+        <a th:href="@{/matches/{id}(id=${match.eventId}, tab='lineups')}"
+           th:attr="aria-current=${tab == 'lineups' ? 'page' : null}">Состави</a>
+    </div>
+
+    <th:block th:if="${tab == 'stats'}">
+        <p th:if="${match.live}"><a th:href="@{/matches/{id}(id=${match.eventId}, tab='stats')}">Освежи</a></p>
+        <section th:each="club : ${clubs}" th:with="players=${playersByClub.get(club.clubId)}">
+            <h2 th:text="${club.name}"></h2>
+            <p th:unless="${players}">Сè уште нема внесена статистика за овој клуб.</p>
+            <table th:if="${players}">
+                <thead>
+                <tr>
+                    <th>Играч</th>
+                    <th>Минути</th>
+                    <th>Голови</th>
+                    <th>Асистенции</th>
+                    <th>Жолти картони</th>
+                    <th>Црвен картон</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${players}">
+                    <td th:text="${p.player.firstName}"></td>
+                    <td th:text="${p.minutes}"></td>
+                    <td th:text="${p.goals}"></td>
+                    <td th:text="${p.assists}"></td>
+                    <td th:text="${p.yellowCards}"></td>
+                    <td th:text="${p.redCard ? 'Да' : '–'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </th:block>
+
+    <th:block th:if="${tab == 'lineups'}">
+        <section th:each="club : ${clubs}" th:with="players=${playersByClub.get(club.clubId)}">
+            <h2 th:text="${club.name}"></h2>
+            <p th:unless="${players}">Сè уште нема внесен состав за овој клуб.</p>
+            <table th:if="${players}">
+                <thead>
+                <tr>
+                    <th>Играч</th>
+                    <th>Позиции</th>
+                    <th>Улога</th>
+                    <th>Минути</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${players}">
+                    <td th:text="${p.player.firstName}"></td>
+                    <td><th:block th:each="pos, i : ${p.player.positions}"><th:block
+                            th:text="#{${'position.' + pos.name()}}"></th:block><th:block
+                            th:unless="${i.last}">, </th:block></th:block></td>
+                    <td th:text="${p.started ? 'Стартер' : 'Резерва'}"></td>
+                    <td th:text="${p.minutes}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </th:block>
+
+    <th:block th:if="${tab == 'markets'}">
+        <h2>Отворени пазари</h2>
+        <p th:if="${optionsByMarket.isEmpty()}">Нема отворени пазари за овој натпревар.</p>
+        <section th:each="entry : ${optionsByMarket}">
+            <h3 th:text="${entry.key.name}"></h3>
+            <table>
+                <tr th:each="o : ${entry.value}">
+                    <td th:text="${o.name}"></td>
+                    <td th:text="${o.odds}"></td>
+                </tr>
+            </table>
+        </section>
+    </th:block>
 </main>
 </body>
 </html>

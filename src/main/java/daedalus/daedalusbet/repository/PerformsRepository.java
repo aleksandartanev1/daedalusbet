@@ -15,7 +15,14 @@ import java.util.List;
 
 public interface PerformsRepository extends JpaRepository<Performs, PerformsId> {
 
-    @Query("select p from Performs p where p.match = :match order by p.started desc, p.minutes desc, p.player.lastName")
+    @Query("""
+            select p from Performs p
+            join fetch p.club
+            join fetch p.player pl
+            left join fetch pl.positions
+            where p.match = :match
+            order by p.started desc, p.minutes desc, pl.lastName
+            """)
     List<Performs> findByMatch(@Param("match") Match match);
 
     @Query("""

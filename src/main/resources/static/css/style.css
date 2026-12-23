@@ -217,6 +217,23 @@ th {
     background: #f9eeee;
 }
 
+.tabs {
+    display: flex;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.tabs a {
+    padding: 0.5rem 0;
+    text-decoration: none;
+}
+
+.tabs a[aria-current] {
+    font-weight: 700;
+    border-bottom: 3px solid var(--red);
+}
+
 @media (max-width: 40rem) {
     .hero {
         flex-direction: column-reverse;
