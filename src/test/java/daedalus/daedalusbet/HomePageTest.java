@@ -51,6 +51,11 @@ class HomePageTest {
                 .andExpect(content().string(not(containsString("Нов облог"))));
     }
 
+    @Test
+    void faviconIsPublic() throws Exception {
+        mvc.perform(get("/favicon.ico")).andExpect(status().isOk());
+    }
+
     private MockHttpSession login(String username, String role) {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("SPRING_SECURITY_CONTEXT", new SecurityContextImpl(
