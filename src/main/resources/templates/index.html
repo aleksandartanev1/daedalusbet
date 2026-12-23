@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <nav th:replace="~{fragments :: nav}"></nav>
+
+    <section class="hero">
+        <div>
+            <h1>DaedalusBet</h1>
+            <p>Следете спортски натпревари и обложувајте се со виртуелната валута Daedalium.</p>
+
+            <div class="actions" th:unless="${user}">
+                <a class="button" th:href="@{/register}">Регистрирај се</a>
+                <a class="button secondary" th:href="@{/login}">Најави се</a>
+            </div>
+
+            <th:block th:if="${user}">
+                <p>Добре дојдовте, <strong th:text="${user.username}"></strong>.
+                    <span th:if="${customer}">Салдо: <strong th:text="${customer.balance}"></strong> Daedalium</span>
+                </p>
+                <div class="actions">
+                    <a class="button" th:if="${customer}" th:href="@{/bets/new}">Нов облог</a>
+                    <a class="button secondary" th:href="@{/dashboard}">Моја сметка</a>
+                </div>
+            </th:block>
+        </div>
+        <img th:src="@{/images/logo.png}" alt="" width="400" height="383">
+    </section>
+
+    <section>
+        <h2>Во живо</h2>
+        <p th:if="${live.isEmpty()}">Во моментов нема натпревари во живо.</p>
+        <th:block th:unless="${live.isEmpty()}">
+            <div th:replace="~{fragments :: matchTable(${live})}"></div>
+        </th:block>
+    </section>
+
+    <section>
+        <h2>Претстојни натпревари</h2>
+        <p th:if="${upcoming.isEmpty()}">Нема закажани натпревари.</p>
+        <th:block th:unless="${upcoming.isEmpty()}">
+            <div th:replace="~{fragments :: matchTable(${upcoming})}"></div>
+        </th:block>
+        <p><a th:href="@{/matches}">Сите натпревари</a></p>
+    </section>
+</main>
+</body>
+</html>
