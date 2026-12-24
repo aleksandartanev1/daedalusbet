@@ -18,12 +18,18 @@ import java.util.*;
 public class EventManagementService {
 
     private static final BigDecimal MIN_ODDS = new BigDecimal("1.01");
+    private static final int MAX_ROUND_LENGTH = 50;
+    private static final int MAX_NAME_LENGTH = 150;
+    private static final int MAX_DESCRIPTION_LENGTH = 1000;
+    private static final int MAX_RULES_LENGTH = 2000;
+    private static final int MAX_SOURCE_LENGTH = 255;
 
     private final SeasonRepository seasonRepository;
     private final ClubRepository clubRepository;
     private final TopicRepository topicRepository;
     private final EventRepository eventRepository;
     private final BettingMarketRepository marketRepository;
+    private final MatchRepository matchRepository;
 
     @Transactional(readOnly = true)
     public Map<String, String> validateMatch(MatchForm form) {
@@ -47,11 +53,15 @@ public class EventManagementService {
         if (form.getStartTime() == null || !form.getStartTime().isAfter(LocalDateTime.now())) {
             errors.put("startTime", "manage.error.start.future");
         }
+        if (isBlank(form.getRound()) || form.getRound().trim().length() > MAX_ROUND_LENGTH) {
+            errors.put("round", "manage.error.round");
+        }
         return errors;
     }
 
     @Transactional
     public Match createMatch(MatchForm form, Employee reporter) {
+        requireEventReporter(reporter);
         Season season = seasonRepository.findById(form.getSeasonId()).orElseThrow();
         Club home = clubRepository.findById(form.getHomeClubId()).orElseThrow();
         Club away = clubRepository.findById(form.getAwayClubId()).orElseThrow();
@@ -71,19 +81,58 @@ public class EventManagementService {
     }
 
     @Transactional(readOnly = true)
+    public List<Match> postponedMatches() {
+        return matchRepository.findByStatusInOrderByStartTimeDate(List.of(EventStatus.POSTPONED));
+    }
+
+    @Transactional
+    public void rescheduleMatch(Long matchId, LocalDateTime newStart, Employee reporter) {
+        requireEventReporter(reporter);
+        Match match = eventRepository.lockById(matchId)
+                .filter(Match.class::isInstance)
+                .map(Match.class::cast)
+                .orElseThrow(() -> new BettingException("error.event.missing"));
+        if (match.getStatus() != EventStatus.POSTPONED) {
+            throw new BettingException("manage.error.not.postponed");
+        }
+        if (newStart == null || !newStart.isAfter(LocalDateTime.now())) {
+            throw new BettingException("manage.error.start.future");
+        }
+        Season season = match.getSeason();
+        if (newStart.toLocalDate().isBefore(season.getStartDate())
+                || newStart.toLocalDate().isAfter(season.getEndDate())) {
+            throw new BettingException("manage.error.start.season");
+        }
+        match.setStartTimeDate(newStart);
+        match.setStatus(EventStatus.SCHEDULED);
+        // Отворен пазар би примал облози веднаш; повторно го отвора менаџерот за коефициенти по проверка.
+        marketRepository.changeStatusByEvent(match, MarketStatus.OPEN, MarketStatus.SUSPENDED);
+    }
+
+    @Transactional(readOnly = true)
     public Map<String, String> validateRealLifeEvent(RealLifeEventForm form) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (isBlank(form.getName())) {
             errors.put("name", "manage.error.required");
+        } else if (tooLong(form.getName(), MAX_NAME_LENGTH)) {
+            errors.put("name", "manage.error.too.long");
         }
-        if (form.getTopicIds() == null || form.getTopicIds().isEmpty()) {
+        if (tooLong(form.getDescription(), MAX_DESCRIPTION_LENGTH)) {
+            errors.put("description", "manage.error.too.long");
+        }
+        if (form.getTopicIds() == null || topicRepository.findAllRealLifeTopics().stream()
+                .noneMatch(t -> form.getTopicIds().contains(t.getTopicId()))) {
             errors.put("topicIds", "manage.error.topic");
         }
         if (isBlank(form.getRules())) {
             errors.put("rules", "manage.error.required");
+        } else if (tooLong(form.getRules(), MAX_RULES_LENGTH)) {
+            errors.put("rules", "manage.error.too.long");
         }
         if (isBlank(form.getResolutionSource())) {
             errors.put("resolutionSource", "manage.error.required");
+        } else if (tooLong(form.getResolutionSource(), MAX_SOURCE_LENGTH)) {
+            errors.put("resolutionSource", "manage.error.too.long");
         }
         if (form.getStartTime() == null) {
             errors.put("startTime", "manage.error.required");
@@ -105,6 +154,7 @@ public class EventManagementService {
 
     @Transactional
     public RealLifeEvent createRealLifeEvent(RealLifeEventForm form, Employee reporter) {
+        requireEventReporter(reporter);
         RealLifeEvent event = new RealLifeEvent();
         event.setName(form.getName().trim());
         event.setDescription(blankToNull(form.getDescription()));
@@ -160,6 +210,24 @@ public class EventManagementService {
         return marketRepository.save(market);
     }
 
+    /** Настани чии пазари може да се управуваат: сите што не се завршени или откажани. */
+    @Transactional(readOnly = true)
+    public List<Event> eventsWithMarkets() {
+        return eventRepository.findAll().stream()
+                .filter(e -> e.getStatus() != EventStatus.FINISHED && e.getStatus() != EventStatus.CANCELLED)
+                .sorted(Comparator.comparing(Event::getStartTimeDate))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Event> findEvent(Long eventId) {
+        return eventRepository.findById(eventId);
+    }
+
+    public boolean acceptsNewMarkets(Event event) {
+        return event.acceptsBets(LocalDateTime.now()) || opensLater(event);
+    }
+
     @Transactional(readOnly = true)
     public List<Event> eventsOpenForMarkets() {
         LocalDateTime now = LocalDateTime.now();
@@ -175,8 +243,18 @@ public class EventManagementService {
                 && LocalDateTime.now().isBefore(r.getStartTimeDate());
     }
 
+    private static void requireEventReporter(Employee employee) {
+        if (employee == null || employee.getRole() != EmployeeRole.EVENT_REPORTER) {
+            throw new BettingException("error.event.reporter.only");
+        }
+    }
+
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private static boolean tooLong(String value, int max) {
+        return value != null && value.trim().length() > max;
     }
 
     private static String blankToNull(String value) {

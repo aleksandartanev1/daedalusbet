@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Распоред на натпревари – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Распоред на натпревари</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><a th:href="@{/manage/matches/new}">Нов натпревар</a></p>
+
+    <h2>Натпревари во тек</h2>
+    <p th:if="${live.isEmpty()}">Нема натпревари во тек.</p>
+    <table th:unless="${live.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Почеток</th>
+            <th>Натпреварување</th>
+            <th>Натпревар</th>
+            <th>Рунда</th>
+            <th>Резултат</th>
+            <th>Акции</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${live}">
+            <td th:text="${#temporals.format(m.startTimeDate, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${m.competition.name}"></td>
+            <td><a th:href="@{/manage/matches/{id}(id=${m.eventId})}" th:text="${m.homeClub.name + ' – ' + m.awayClub.name}"></a></td>
+            <td th:text="${m.round} ?: '–'"></td>
+            <td th:text="${m.hasScore() ? m.homeScore + ' : ' + m.awayScore : '–'}"></td>
+            <td>
+                <a th:href="@{/manage/live/{id}(id=${m.eventId})}">Резултат и статистика</a>
+                <a th:href="@{/manage/matches/{id}/result(id=${m.eventId})}">Конечен резултат</a>
+                <a th:href="@{/manage/matches/{id}/cancel(id=${m.eventId})}">Откажи</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Одложени натпревари</h2>
+    <p th:if="${postponed.isEmpty()}">Нема одложени натпревари.</p>
+    <table th:unless="${postponed.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Првичен термин</th>
+            <th>Натпреварување</th>
+            <th>Натпревар</th>
+            <th>Рунда</th>
+            <th>Крај на сезоната</th>
+            <th>Акции</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${postponed}">
+            <td th:text="${#temporals.format(m.startTimeDate, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${m.competition.name}"></td>
+            <td><a th:href="@{/manage/matches/{id}(id=${m.eventId})}" th:text="${m.homeClub.name + ' – ' + m.awayClub.name}"></a></td>
+            <td th:text="${m.round} ?: '–'"></td>
+            <td th:text="${#temporals.format(m.season.endDate, 'dd.MM.yyyy')}"></td>
+            <td>
+                <a th:href="@{/manage/matches/{id}/reschedule(id=${m.eventId})}">Презакажи</a>
+                <a th:href="@{/manage/matches/{id}/cancel(id=${m.eventId})}">Откажи</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Закажани натпревари</h2>
+    <p th:if="${scheduled.isEmpty()}">Нема закажани натпревари.</p>
+    <table th:unless="${scheduled.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Почеток</th>
+            <th>Натпреварување</th>
+            <th>Натпревар</th>
+            <th>Рунда</th>
+            <th>Крај на сезоната</th>
+            <th>Акции</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${scheduled}">
+            <td th:text="${#temporals.format(m.startTimeDate, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${m.competition.name}"></td>
+            <td><a th:href="@{/manage/matches/{id}(id=${m.eventId})}" th:text="${m.homeClub.name + ' – ' + m.awayClub.name}"></a></td>
+            <td th:text="${m.round} ?: '–'"></td>
+            <td th:text="${#temporals.format(m.season.endDate, 'dd.MM.yyyy')}"></td>
+            <td>
+                <form th:if="${m.startable}" th:action="@{/manage/live/{id}/start(id=${m.eventId})}" method="post">
+                    <button type="submit">Започни натпревар</button>
+                </form>
+                <a th:href="@{/manage/matches/{id}/cancel(id=${m.eventId})}">Откажи</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Завршени натпревари</h2>
+    <p th:if="${finished.isEmpty()}">Нема завршени натпревари.</p>
+    <table th:unless="${finished.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Почеток</th>
+            <th>Натпреварување</th>
+            <th>Натпревар</th>
+            <th>Рунда</th>
+            <th>Резултат</th>
+            <th>Акции</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${finished}">
+            <td th:text="${#temporals.format(m.startTimeDate, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${m.competition.name}"></td>
+            <td><a th:href="@{/manage/matches/{id}(id=${m.eventId})}" th:text="${m.homeClub.name + ' – ' + m.awayClub.name}"></a></td>
+            <td th:text="${m.round} ?: '–'"></td>
+            <td th:text="${m.hasScore() ? m.homeScore + ' : ' + m.awayScore : '–'}"></td>
+            <td>
+                <a th:href="@{/manage/live/{id}(id=${m.eventId})}">Корекција на статистика</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

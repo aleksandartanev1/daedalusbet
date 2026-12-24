@@ -50,6 +50,15 @@ public class Match extends Event {
         return getStatus() == EventStatus.SCHEDULED && !LocalDateTime.now().isBefore(getStartableFrom());
     }
 
+    /** Конечен резултат се внесува за натпревар во тек, или за закажан чиј почеток поминал. */
+    public boolean isFinishable() {
+        return isLive() || getStatus() == EventStatus.SCHEDULED && !LocalDateTime.now().isBefore(getStartTimeDate());
+    }
+
+    public boolean isCancellable() {
+        return isLive() || getStatus() == EventStatus.SCHEDULED || getStatus() == EventStatus.POSTPONED;
+    }
+
     public Competition getCompetition() {
         return season.getCompetition();
     }

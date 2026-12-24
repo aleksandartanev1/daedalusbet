@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Соби за разговор – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Соби за разговор</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><a th:href="@{/manage/mutes}">Замолчени клиенти</a></p>
+    <p th:if="${rows.isEmpty()}">Нема настани.</p>
+    <table th:unless="${rows.isEmpty()}">
+        <thead>
+        <tr><th>Настан</th><th>Тип</th><th>Статус на настанот</th><th>Соба</th><th>Акции</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${rows}">
+            <td th:text="${r.event().name}"></td>
+            <td th:text="${r.match() ? 'Спортски натпревар' : 'Настан од реалниот живот'}"></td>
+            <td th:text="#{${'event.status.' + r.event().status}}"></td>
+            <td th:if="${r.room() != null}" th:text="#{${'chat.status.' + r.room().status}}"></td>
+            <td th:if="${r.room() == null}">Нема соба</td>
+            <td>
+                <a th:if="${r.room() != null}" th:href="@{/manage/chats/{id}(id=${r.room().chatId})}">Прегледај</a>
+                <form th:if="${r.room() == null and !r.over()}" th:action="@{/manage/chats/new}" method="post">
+                    <input type="hidden" name="eventId" th:value="${r.event().eventId}">
+                    <button type="submit">Креирај соба</button>
+                </form>
+                <span th:if="${r.room() == null and r.over()}">Настанот е завршен</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

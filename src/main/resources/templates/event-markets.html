@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пазари за настан – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Пазари за настан</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><strong th:text="${event.name}"></strong></p>
+    <p>Почеток: <span th:text="${#temporals.format(event.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span></p>
+    <p>Статус: <span th:text="#{${'event.status.' + event.status}}"></span></p>
+
+    <p th:if="${acceptsNewMarkets}"><a th:href="@{/manage/markets/new(eventId=${event.eventId})}">Нов пазар</a></p>
+    <p th:unless="${acceptsNewMarkets}">Нов пазар може да се додаде само за закажан настан што сè уште прима облози.</p>
+
+    <h2>Пазари</h2>
+    <p th:if="${event.markets.isEmpty()}">Овој настан сè уште нема пазари.</p>
+    <table th:unless="${event.markets.isEmpty()}">
+        <thead>
+        <tr><th>Пазар</th><th>Исходи</th><th>Статус</th><th>Акции</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${event.markets}">
+            <td th:text="${m.name}"></td>
+            <td>
+                <div th:each="o : ${m.options}">
+                    <span th:text="${o.name}"></span> <strong th:text="${o.odds}"></strong>
+                    <span th:if="${m.status.name() == 'SETTLED'}" th:text="#{${'option.result.' + o.result}}"></span>
+                </div>
+            </td>
+            <td th:text="#{${'market.status.' + m.status}}"></td>
+            <td>
+                <th:block th:if="${m.status.name() != 'SETTLED'}">
+                    <a th:href="@{/manage/markets/{id}/odds(id=${m.marketId})}">Коефициенти</a>
+                    <a th:href="@{/manage/markets/{id}/void(id=${m.marketId})}">Поништи</a>
+                </th:block>
+                <form th:if="${m.status.name() == 'OPEN'}" method="post"
+                      th:action="@{/manage/markets/{id}/suspend(id=${m.marketId})}">
+                    <button type="submit">Затвори привремено</button>
+                </form>
+                <form th:if="${m.status.name() == 'SUSPENDED'}" method="post"
+                      th:action="@{/manage/markets/{id}/reopen(id=${m.marketId})}">
+                    <button type="submit">Отвори повторно</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/manage/markets}">Назад кон настаните</a></p>
+</main>
+</body>
+</html>

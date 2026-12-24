@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Настани од реалниот живот – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Настани од реалниот живот</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><a th:href="@{/manage/events/new}">Нов настан</a></p>
+    <div class="tabs">
+        <a th:href="@{/manage/events}" th:attr="aria-current=${overdue ? null : 'page'}">Сите неразрешени</a>
+        <a th:href="@{/manage/events(overdue=true)}" th:attr="aria-current=${overdue ? 'page' : null}">Со истечен рок</a>
+    </div>
+
+    <p th:if="${events.isEmpty()}">Нема такви настани.</p>
+    <table th:unless="${events.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Настан</th>
+            <th>Теми</th>
+            <th>Затворање на облозите</th>
+            <th>Рок за разрешување</th>
+            <th>Статус</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${events}">
+            <td><a th:href="@{/manage/events/{id}(id=${e.eventId})}" th:text="${e.name}"></a></td>
+            <td><div th:each="t : ${e.topics}" th:text="${t.name}"></div></td>
+            <td th:text="${#temporals.format(e.closesAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td>
+                <span th:text="${#temporals.format(e.resolutionDeadline, 'dd.MM.yyyy HH:mm')}"></span>
+                <strong th:if="${e.resolutionDeadline.isBefore(now)}">– истечен, потребна е проверка</strong>
+            </td>
+            <td th:text="#{${'event.status.' + e.status}}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

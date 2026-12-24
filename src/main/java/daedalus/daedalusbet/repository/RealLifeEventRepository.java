@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 public interface RealLifeEventRepository extends JpaRepository<RealLifeEvent, Long> {
@@ -18,6 +19,11 @@ public interface RealLifeEventRepository extends JpaRepository<RealLifeEvent, Lo
     List<RealLifeEvent> findByTopic(Long topicId);
 
     List<RealLifeEvent> findByResolvedByIsNullOrderByClosesAt();
+
+    List<RealLifeEvent> findByResolvedAtIsNullAndStatusInOrderByResolutionDeadline(Collection<EventStatus> statuses);
+
+    List<RealLifeEvent> findByResolvedAtIsNullAndStatusInAndResolutionDeadlineBeforeOrderByResolutionDeadline(
+            Collection<EventStatus> statuses, LocalDateTime now);
 
     List<RealLifeEvent> findByResolvedAtIsNotNullAndStatusOrderByResolvedAtDesc(EventStatus status);
 

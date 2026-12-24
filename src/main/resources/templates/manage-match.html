@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Преглед на натпревар – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Преглед на натпревар</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+    <p><strong th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></strong></p>
+    <p>Почеток: <span th:text="${#temporals.format(match.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span></p>
+    <p>Рунда: <span th:text="${match.round} ?: '–'"></span></p>
+    <p>Статус: <span th:text="#{${'event.status.' + match.status}}"></span></p>
+    <p th:if="${match.hasScore()}">Резултат: <strong th:text="${match.homeScore + ' : ' + match.awayScore}"></strong></p>
+    <p>
+        <a th:if="${match.finishable}" th:href="@{/manage/matches/{id}/result(id=${match.eventId})}">Внеси конечен резултат</a>
+        <a th:if="${match.cancellable}" th:href="@{/manage/matches/{id}/cancel(id=${match.eventId})}">Откажи натпревар</a>
+    </p>
+
+    <div th:replace="~{manage-fragments :: markets(${match.markets})}"></div>
+    <p th:if="${match.cancellable}">Привремено затворените пазари ги отвора менаџерот за коефициенти по проверка.</p>
+    <div th:replace="~{manage-fragments :: bets(${bets})}"></div>
+    <p><a th:href="@{/manage/matches}">Назад кон распоредот</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Соба за разговор – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Соба за разговор</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><strong th:text="${room.event.name}"></strong></p>
+    <p>Статус: <strong th:text="#{${'chat.status.' + room.status}}"></strong> –
+        <span th:text="#{${'chat.access.' + room.status}}"></span></p>
+
+    <th:block th:if="${room.status == 'open'}">
+        <form th:action="@{/manage/chats/{id}/close(id=${room.chatId})}" method="post">
+            <button type="submit">Затвори соба</button>
+        </form>
+    </th:block>
+    <th:block th:if="${room.status == 'closed'}">
+        <form th:unless="${over}" th:action="@{/manage/chats/{id}/open(id=${room.chatId})}" method="post">
+            <button type="submit">Отвори соба</button>
+        </form>
+        <form th:action="@{/manage/chats/{id}/archive(id=${room.chatId})}" method="post">
+            <button type="submit">Архивирај соба</button>
+        </form>
+    </th:block>
+
+    <h2>Пораки</h2>
+    <p>Кликнете на име за да го замолчите клиентот или да му го укинете ограничувањето.</p>
+    <p th:if="${messages.isEmpty()}">Нема пораки во оваа соба.</p>
+    <table th:unless="${messages.isEmpty()}">
+        <thead>
+        <tr><th>Време</th><th>Клиент</th><th>Порака</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${messages}">
+            <td th:text="${#temporals.format(m.sentAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td>
+                <a th:href="@{/manage/mutes/new(customerId=${m.sender.userId}, roomId=${room.chatId})}"
+                   th:text="${m.sender.username}"></a>
+                <span th:if="${mutedIds.contains(m.sender.userId)}">(замолчен)</span>
+            </td>
+            <td><span th:text="${m.content}"></span> <em th:if="${m.removed}">(отстранета)</em></td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/manage/chats}">Назад кон собите</a></p>
+</main>
+</body>
+</html>

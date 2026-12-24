@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика за играч – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Статистика за играч</h1>
+    <p><strong th:text="${player.firstName}"></strong>, <span th:text="${club.name}"></span></p>
+    <p><span th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></span>
+        <span th:if="${match.hasScore()}" th:text="${match.homeScore + ' : ' + match.awayScore}"></span></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+    <p th:unless="${editable}">Статистиката за овој играч не може да се менува во моментов.</p>
+
+    <form th:if="${editable}" th:action="@{/manage/live/{id}/players/{p}(id=${match.eventId}, p=${player.playerId})}" method="post">
+        <label class="option">
+            <input type="checkbox" name="started" value="true" th:checked="${form.started}"> Стартер
+        </label>
+        <label for="minutes">Минути</label>
+        <input type="number" id="minutes" name="minutes" min="0" max="130" th:value="${form.minutes}" required>
+        <label for="goals">Голови</label>
+        <input type="number" id="goals" name="goals" min="0" max="99" th:value="${form.goals}" required>
+        <label for="assists">Асистенции</label>
+        <input type="number" id="assists" name="assists" min="0" max="99" th:value="${form.assists}" required>
+        <label for="yellowCards">Жолти картони</label>
+        <input type="number" id="yellowCards" name="yellowCards" min="0" max="2" th:value="${form.yellowCards}" required>
+        <label class="option">
+            <input type="checkbox" name="redCard" value="true" th:checked="${form.redCard}"> Црвен картон
+        </label>
+        <button type="submit" th:text="${correction ? 'Потврди корекција' : 'Внеси статистика'}"></button>
+    </form>
+    <p><a th:href="@{/manage/live/{id}(id=${match.eventId})}">Назад кон натпреварот</a></p>
+</main>
+</body>
+</html>

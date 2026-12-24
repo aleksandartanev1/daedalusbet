@@ -1,7 +1,8 @@
 package daedalus.daedalusbet.service;
 
-import daedalus.daedalusbet.model.EventStatus;
-import daedalus.daedalusbet.model.Match;
+import daedalus.daedalusbet.model.*;
+import daedalus.daedalusbet.repository.BettingMarketRepository;
+import daedalus.daedalusbet.repository.EventRepository;
 import daedalus.daedalusbet.repository.MatchRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,12 +17,15 @@ public class LiveMatchService {
     private static final int MAX_GOALS = 99;
 
     private final MatchRepository matchRepository;
+    private final EventRepository eventRepository;
+    private final BettingMarketRepository marketRepository;
 
     public record LiveScore(Long id, Integer home, Integer away, EventStatus status) { }
 
     @Transactional
-    public Match start(Long matchId) {
-        Match match = find(matchId);
+    public Match start(Long matchId, Employee reporter) {
+        requireEventReporter(reporter);
+        Match match = lock(matchId);
         if (match.getStatus() != EventStatus.SCHEDULED) {
             throw new BettingException("live.error.not.scheduled");
         }
@@ -31,16 +35,19 @@ public class LiveMatchService {
         match.setStatus(EventStatus.LIVE);
         match.setHomeScore(0);
         match.setAwayScore(0);
+        marketRepository.changeStatusByEvent(match, MarketStatus.OPEN, MarketStatus.SUSPENDED);
         return match;
     }
 
     @Transactional
-    public Match updateScore(Long matchId, int homeScore, int awayScore) {
-        Match match = find(matchId);
+    public Match updateScore(Long matchId, Integer homeScore, Integer awayScore, Employee reporter) {
+        requireEventReporter(reporter);
+        Match match = lock(matchId);
         if (!match.isLive()) {
             throw new BettingException("live.error.not.live");
         }
-        if (homeScore < 0 || awayScore < 0 || homeScore > MAX_GOALS || awayScore > MAX_GOALS) {
+        if (homeScore == null || awayScore == null || homeScore < 0 || awayScore < 0
+                || homeScore > MAX_GOALS || awayScore > MAX_GOALS) {
             throw new BettingException("live.error.score");
         }
         match.setHomeScore(homeScore);
@@ -55,8 +62,16 @@ public class LiveMatchService {
                 .toList();
     }
 
-    private Match find(Long matchId) {
-        return matchRepository.findById(matchId)
+    private static void requireEventReporter(Employee employee) {
+        if (employee == null || employee.getRole() != EmployeeRole.EVENT_REPORTER) {
+            throw new BettingException("error.event.reporter.only");
+        }
+    }
+
+    private Match lock(Long matchId) {
+        return eventRepository.lockById(matchId)
+                .filter(Match.class::isInstance)
+                .map(Match.class::cast)
                 .orElseThrow(() -> new BettingException("error.not.match"));
     }
 }

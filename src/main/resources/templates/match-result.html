@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Конечен резултат – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Конечен резултат</h1>
+    <p><strong th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></strong></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <form th:action="@{/manage/matches/{id}/result(id=${match.eventId})}" method="post">
+        <label for="homeScore" th:text="${match.homeClub.name}"></label>
+        <input type="number" id="homeScore" name="homeScore" min="0" max="99" th:value="${form.homeScore}" required>
+        <label for="awayScore" th:text="${match.awayClub.name}"></label>
+        <input type="number" id="awayScore" name="awayScore" min="0" max="99" th:value="${form.awayScore}" required>
+
+        <p th:unless="${manualMarkets.isEmpty()}">За овие пазари изберете го точниот исход според резултатот:</p>
+        <fieldset th:each="market : ${manualMarkets}">
+            <legend th:text="${market.name}"></legend>
+            <label class="option" th:each="option : ${market.options}">
+                <input type="radio" th:name="|winners[${market.marketId}]|" th:value="${option.optionId}"
+                       th:checked="${form.winners.get(market.marketId) == option.optionId}" required>
+                <span th:text="${option.name}"></span>
+            </label>
+        </fieldset>
+        <p>По потврдата пазарите се затвораат и отворените тикети се пресметуваат. Ова не може да се врати.</p>
+        <button type="submit">Потврди резултат и пресметај</button>
+    </form>
+    <p><a th:href="@{/manage/matches/{id}(id=${match.eventId})}">Назад кон натпреварот</a></p>
+</main>
+</body>
+</html>

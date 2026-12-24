@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Нов натпревар – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Нов натпревар</h1>
+    <p class="error" th:if="${errors.get('global')}" th:text="#{${errors.get('global')}}"></p>
+    <p th:if="${seasons.isEmpty()}">Нема сезони за кои може да се внесе натпревар.</p>
+
+    <form th:unless="${seasons.isEmpty()}" th:action="@{/manage/matches/new}" method="get">
+        <label for="seasonId">Сезона</label>
+        <select id="seasonId" name="seasonId" required>
+            <option value="">– изберете –</option>
+            <option th:each="s : ${seasons}" th:value="${s.seasonId}" th:text="${s.competition.name + ' ' + s.name}"
+                    th:selected="${s.seasonId == form.seasonId}"></option>
+        </select>
+        <p class="error" th:if="${errors.get('seasonId')}" th:text="#{${errors.get('seasonId')}}"></p>
+        <button type="submit">Продолжи</button>
+    </form>
+
+    <form th:if="${selectedSeason}" th:action="@{/manage/matches/new}" method="post">
+        <input type="hidden" name="seasonId" th:value="${selectedSeason.seasonId}">
+        <h2 th:text="${selectedSeason.competition.name + ' ' + selectedSeason.name}"></h2>
+
+        <label for="homeClubId">Домашен клуб</label>
+        <select id="homeClubId" name="homeClubId" required>
+            <option value="">– изберете –</option>
+            <option th:each="c : ${clubs}" th:value="${c.clubId}" th:text="${c.name}"
+                    th:selected="${c.clubId == form.homeClubId}"></option>
+        </select>
+        <p class="error" th:if="${errors.get('homeClubId')}" th:text="#{${errors.get('homeClubId')}}"></p>
+
+        <label for="awayClubId">Гостински клуб</label>
+        <select id="awayClubId" name="awayClubId" required>
+            <option value="">– изберете –</option>
+            <option th:each="c : ${clubs}" th:value="${c.clubId}" th:text="${c.name}"
+                    th:selected="${c.clubId == form.awayClubId}"></option>
+        </select>
+        <p class="error" th:if="${errors.get('awayClubId')}" th:text="#{${errors.get('awayClubId')}}"></p>
+
+        <label for="startTime">Датум и време</label>
+        <input type="datetime-local" id="startTime" name="startTime" required
+               th:value="${form.startTime}">
+        <p class="error" th:if="${errors.get('startTime')}" th:text="#{${errors.get('startTime')}}"></p>
+
+        <label for="round">Рунда</label>
+        <input type="text" id="round" name="round" th:value="${form.round}" maxlength="50" required>
+        <p class="error" th:if="${errors.get('round')}" th:text="#{${errors.get('round')}}"></p>
+        <button type="submit">Внеси натпревар</button>
+    </form>
+    <p><a th:href="@{/manage/matches}">Назад кон распоредот</a></p>
+</main>
+</body>
+</html>

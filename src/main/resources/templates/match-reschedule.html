@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Презакажување натпревар – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Презакажување натпревар</h1>
+    <p><strong th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></strong></p>
+    <p>Првичен термин: <span th:text="${#temporals.format(match.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span></p>
+    <p>Статус: <span th:text="#{${'event.status.' + match.status}}"></span></p>
+    <p>Сезона: <span th:text="${#temporals.format(match.season.startDate, 'dd.MM.yyyy')}"></span> –
+        <span th:text="${#temporals.format(match.season.endDate, 'dd.MM.yyyy')}"></span></p>
+
+    <form th:action="@{/manage/matches/{id}/reschedule(id=${match.eventId})}" method="post">
+        <label for="startTime">Нов датум и време</label>
+        <input type="datetime-local" id="startTime" name="startTime" required
+               th:value="${form.startTime}">
+        <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+        <button type="submit">Презакажи</button>
+    </form>
+    <p><a th:href="@{/manage/matches}">Откажи</a></p>
+</main>
+</body>
+</html>

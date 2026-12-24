@@ -6,7 +6,9 @@ import daedalus.daedalusbet.model.BetStatus;
 import daedalus.daedalusbet.model.Customer;
 import daedalus.daedalusbet.model.Event;
 import daedalus.daedalusbet.service.ReportRows;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -51,6 +53,21 @@ public interface BetRepository extends JpaRepository<Bet, Long> {
 
     @Query("select distinct b from Bet b join b.selections s where s.option.market = :market")
     List<Bet> findByMarket(@Param("market") BettingMarket market);
+
+    @Query("""
+            select distinct s.bet.customer.userId from BetSelection s
+            where s.option.market.event = :event and s.bet.status = :status
+            """)
+    List<Long> findCustomerIdsByEventAndStatus(@Param("event") Event event, @Param("status") BetStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select b from Bet b
+            where b.status = :status
+              and exists (select s.selectionId from BetSelection s where s.bet = b and s.option.market.event = :event)
+            order by b.betId
+            """)
+    List<Bet> lockByEventAndStatus(@Param("event") Event event, @Param("status") BetStatus status);
 
     @Query("""
             select new daedalus.daedalusbet.service.ReportRows$EventPopularity(e, count(distinct b), sum(b.stake))

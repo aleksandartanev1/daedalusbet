@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Натпревар и статистика – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Натпревар и статистика</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><strong th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></strong>,
+        <span th:text="#{${'event.status.' + match.status}}"></span></p>
+    <p th:if="${match.hasScore()}">Резултат: <strong th:text="${match.homeScore + ' : ' + match.awayScore}"></strong></p>
+
+    <form class="filters" th:if="${match.live}" th:action="@{/manage/live/{id}/score(id=${match.eventId})}" method="post">
+        <div>
+            <label for="homeScore" th:text="${match.homeClub.name}"></label>
+            <input type="number" id="homeScore" name="homeScore" min="0" max="99" th:value="${match.homeScore}" required>
+        </div>
+        <div>
+            <label for="awayScore" th:text="${match.awayClub.name}"></label>
+            <input type="number" id="awayScore" name="awayScore" min="0" max="99" th:value="${match.awayScore}" required>
+        </div>
+        <button type="submit">Ажурирај резултат</button>
+    </form>
+
+    <p>
+        <a th:if="${match.finishable}" th:href="@{/manage/matches/{id}/result(id=${match.eventId})}">Внеси конечен резултат</a>
+        <a th:if="${match.cancellable}" th:href="@{/manage/matches/{id}/cancel(id=${match.eventId})}">Откажи натпревар</a>
+    </p>
+
+    <section th:each="club : ${clubs}">
+        <h2 th:text="${club.name}"></h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Играч</th>
+                <th>Улога</th>
+                <th>Минути</th>
+                <th>Голови</th>
+                <th>Асистенции</th>
+                <th>Жолти</th>
+                <th>Црвен</th>
+                <th>Акции</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rows}" th:if="${r.club().clubId == club.clubId}" th:with="s=${r.stats()}">
+                <td th:text="${r.player().firstName}"></td>
+                <td th:text="${s == null ? '–' : (s.started ? 'Стартер' : 'Резерва')}"></td>
+                <td th:text="${s == null ? '–' : s.minutes}"></td>
+                <td th:text="${s == null ? '–' : s.goals}"></td>
+                <td th:text="${s == null ? '–' : s.assists}"></td>
+                <td th:text="${s == null ? '–' : s.yellowCards}"></td>
+                <td th:text="${s != null and s.redCard ? 'Да' : '–'}"></td>
+                <td>
+                    <a th:if="${s != null and (match.live or match.finished)}"
+                       th:href="@{/manage/live/{id}/players/{p}(id=${match.eventId}, p=${r.player().playerId})}">Коригирај</a>
+                    <a th:if="${s == null and match.live}"
+                       th:href="@{/manage/live/{id}/players/{p}(id=${match.eventId}, p=${r.player().playerId})}">Внеси</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <p><a th:href="@{/manage/matches}">Назад кон распоредот</a></p>
+</main>
+</body>
+</html>

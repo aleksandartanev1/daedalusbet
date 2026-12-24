@@ -24,6 +24,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/matches/**", "/events/**").permitAll()
                         .requestMatchers("/bets/**", "/transactions/**", "/stats/**", "/account/**", "/disputes/**").hasRole("CUSTOMER")
                         .requestMatchers("/admin/disputes/**").hasRole("ADMIN")
+                        .requestMatchers("/manage/matches/**", "/manage/events/**", "/manage/live/**").hasRole("EVENT_REPORTER")
+                        .requestMatchers("/manage/mutes/**", "/manage/chats/**").hasRole("MODERATOR")
                         .requestMatchers("/manage/**").hasRole("ODDS_MANAGER")
                         .anyRequest().authenticated()
                 )

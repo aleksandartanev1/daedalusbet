@@ -24,6 +24,7 @@ public abstract class Event {
     @Column(nullable = false)
     private String name;
 
+    @Column(length = 2000)
     private String description;
 
     @Column(name = "start_time", nullable = false)
