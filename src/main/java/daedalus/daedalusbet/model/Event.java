@@ -34,7 +34,7 @@ public abstract class Event {
     private EventStatus status = EventStatus.SCHEDULED;
 
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "entered_by")
     private Employee enteredBy;
 

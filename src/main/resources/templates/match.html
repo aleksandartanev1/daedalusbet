@@ -19,7 +19,7 @@
     <p th:if="${match.hasScore()}">Резултат: <strong th:text="${match.homeScore + ' : ' + match.awayScore}"></strong></p>
 
     <div class="tabs">
-        <a th:href="@{/matches/{id}(id=${match.eventId})}"
+        <a th:href="@{/matches/{id}(id=${match.eventId}, tab='markets')}"
            th:attr="aria-current=${tab == 'markets' ? 'page' : null}">Пазари</a>
         <a th:href="@{/matches/{id}(id=${match.eventId}, tab='stats')}"
            th:attr="aria-current=${tab == 'stats' ? 'page' : null}">Статистика</a>
@@ -96,6 +96,9 @@
                 </tr>
             </table>
         </section>
+        <p class="actions" th:if="${canBet and !optionsByMarket.isEmpty()}">
+            <a class="button" th:href="@{/bets/new} + '#event-' + ${match.eventId}">Обложи се</a>
+        </p>
     </th:block>
 </main>
 </body>

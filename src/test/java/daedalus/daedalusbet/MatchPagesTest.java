@@ -7,6 +7,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,12 +95,45 @@ class MatchPagesTest {
 
     @Test
     void matchShowsOnlyOpenMarketsWithPendingOptions() throws Exception {
+        startsAt(LocalDateTime.now().plusDays(1));
         mvc.perform(get("/matches/" + scheduled.getEventId()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("1.85")))
                 .andExpect(content().string(not(containsString("3.40"))))
                 .andExpect(content().string(not(containsString("2.15"))));
         mvc.perform(get("/matches/999999")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void betButtonIsShownToGuestsAndCustomers() throws Exception {
+        startsAt(LocalDateTime.now().plusDays(1));
+        String url = "/matches/" + scheduled.getEventId();
+        String button = "/bets/new#event-" + scheduled.getEventId();
+
+        mvc.perform(get(url)).andExpect(content().string(containsString(button)));
+        mvc.perform(get(url).session(login("petar_k", "ROLE_CUSTOMER")))
+                .andExpect(content().string(containsString(button)));
+        mvc.perform(get(url).session(login("odds_ivana", "ROLE_ODDS_MANAGER")))
+                .andExpect(content().string(containsString("1.85")))
+                .andExpect(content().string(not(containsString(button))));
+    }
+
+    @Test
+    void startedMatchHidesOddsAndBetButton() throws Exception {
+        startsAt(LocalDateTime.now().minusMinutes(1));
+
+        mvc.perform(get("/matches/" + scheduled.getEventId()))
+                .andExpect(content().string(containsString("Нема отворени пазари")))
+                .andExpect(content().string(not(containsString("1.85"))))
+                .andExpect(content().string(not(containsString("Обложи се"))));
+    }
+
+    @Test
+    void liveMatchOpensOnStats() throws Exception {
+        mvc.perform(get("/matches/" + live.getEventId()))
+                .andExpect(content().string(containsString("нема внесена статистика")));
+        mvc.perform(get("/matches/" + live.getEventId()).param("tab", "markets"))
+                .andExpect(content().string(containsString("Нема отворени пазари")));
     }
 
     @Test
@@ -158,6 +195,19 @@ class MatchPagesTest {
     void guestsCanOnlyReadMatches() throws Exception {
         mvc.perform(get("/dashboard")).andExpect(status().is3xxRedirection());
         mvc.perform(post("/matches")).andExpect(status().isForbidden());
+    }
+
+    private MockHttpSession login(String username, String role) {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("SPRING_SECURITY_CONTEXT", new SecurityContextImpl(
+                new UsernamePasswordAuthenticationToken(username, null, AuthorityUtils.createAuthorityList(role))));
+        return session;
+    }
+
+    private void startsAt(LocalDateTime start) {
+        em.find(Match.class, scheduled.getEventId()).setStartTimeDate(start);
+        em.flush();
+        em.clear();
     }
 
     private Season season(String sportName, String competitionName) {

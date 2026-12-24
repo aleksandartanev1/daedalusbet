@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -49,6 +50,12 @@ class HomePageTest {
                 .andExpect(content().string(containsString("admin_anna")))
                 .andExpect(content().string(not(containsString("Салдо"))))
                 .andExpect(content().string(not(containsString("Нов облог"))));
+    }
+
+    @Test
+    void showsFinishedMatches() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(content().string(stringContainsInOrder("Завршени натпревари", "Arsenal – Chelsea", "2 : 1")));
     }
 
     @Test
