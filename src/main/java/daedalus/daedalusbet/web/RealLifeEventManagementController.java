@@ -23,7 +23,7 @@ import java.util.Map;
 @Controller
 @RequestMapping("/manage/events")
 @RequiredArgsConstructor
-public class RealLifeEventController {
+public class RealLifeEventManagementController {
 
     private final RealLifeEventService realLifeEventService;
     private final EventManagementService eventManagementService;
