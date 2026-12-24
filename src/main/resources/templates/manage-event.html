@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Преглед на настан – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Преглед на настан</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><strong th:text="${event.name}"></strong></p>
+    <p th:if="${event.description}" th:text="${event.description}"></p>
+    <p>Статус: <strong th:text="#{${'event.status.' + event.status}}"></strong></p>
+    <p>Теми: <th:block th:each="t, i : ${event.topics}"><span th:text="${t.name}"></span><th:block
+            th:unless="${i.last}">, </th:block></th:block></p>
+    <p>Правила: <span th:text="${event.rules}"></span></p>
+    <p>Официјален извор: <span th:text="${event.resolutionSource}"></span></p>
+    <p>Облози: <span th:text="${#temporals.format(event.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span> –
+        <span th:text="${#temporals.format(event.closesAt, 'dd.MM.yyyy HH:mm')}"></span></p>
+    <p>Рок за разрешување: <span th:text="${#temporals.format(event.resolutionDeadline, 'dd.MM.yyyy HH:mm')}"></span></p>
+    <th:block th:if="${event.resolvedAt}">
+        <p>Разрешен: <span th:text="${#temporals.format(event.resolvedAt, 'dd.MM.yyyy HH:mm')}"></span>,
+            <span th:text="${event.resolvedBy.username}"></span></p>
+        <p>Образложение на исходот: <span th:text="${event.outcomeNote}"></span></p>
+    </th:block>
+
+    <div th:replace="~{manage-fragments :: markets(${event.markets})}"></div>
+    <div th:replace="~{manage-fragments :: bets(${bets})}"></div>
+
+    <th:block th:if="${unresolved}">
+        <h2>Разреши настан</h2>
+        <p th:if="${!resolvable and !overdue}">Исходот може да се внесе по затворањето на облозите.</p>
+        <p th:if="${overdue}">Рокот за разрешување е истечен. Настанот чека проверка и не се разрешува автоматски.</p>
+        <form th:if="${resolvable}" th:action="@{/manage/events/{id}/resolve(id=${event.eventId})}" method="post">
+            <th:block th:each="market : ${event.markets}">
+                <fieldset th:if="${market.status.name() != 'SETTLED'}">
+                    <legend th:text="${market.name}"></legend>
+                    <label class="option" th:each="option : ${market.options}">
+                        <input type="radio" th:name="|winners[${market.marketId}]|" th:value="${option.optionId}"
+                               th:checked="${form.winners.get(market.marketId) == option.optionId}" required>
+                        <span th:text="${option.name}"></span>
+                    </label>
+                </fieldset>
+            </th:block>
+            <label for="outcomeNote">Образложение</label>
+            <textarea id="outcomeNote" name="outcomeNote" rows="3" maxlength="1000" th:text="${form.outcomeNote}" required></textarea>
+            <label class="option">
+                <input type="checkbox" name="sourceConfirmed" value="true" th:checked="${form.sourceConfirmed}" required>
+                Исходот е потврден од официјалниот извор
+            </label>
+            <button type="submit">Разреши и пресметај тикети</button>
+        </form>
+
+        <h2>Откажи настан</h2>
+        <p>Сите исходи се поништуваат. Тикет со само овој избор се враќа во целост,
+            а кај комбиниран тикет поништениот избор се смета со коефициент 1.00.</p>
+        <form th:action="@{/manage/events/{id}/cancel(id=${event.eventId})}" method="post">
+            <label for="reason">Причина</label>
+            <input type="text" id="reason" name="reason" th:value="${reason}" maxlength="500" required>
+            <button type="submit">Откажи настан</button>
+        </form>
+    </th:block>
+    <p><a th:href="@{/manage/events}">Назад кон настаните</a></p>
+</main>
+</body>
+</html>

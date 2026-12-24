@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Замолчени клиенти – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Замолчени клиенти</h1>
+    <p class="success" th:if="${success}" th:text="#{${success}}"></p>
+    <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+
+    <p><a th:href="@{/manage/mutes/new}">Ново ограничување</a></p>
+    <p th:if="${mutes.isEmpty()}">Нема замолчени клиенти.</p>
+    <table th:unless="${mutes.isEmpty()}">
+        <thead>
+        <tr><th>Клиент</th><th>Причина</th><th>Почеток</th><th>Крај</th><th>Издал</th><th>Акции</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${mutes}">
+            <td><a th:href="@{/manage/mutes/new(customerId=${m.customer.userId})}" th:text="${m.customer.username}"></a></td>
+            <td th:text="${m.reason}"></td>
+            <td th:text="${#temporals.format(m.startsAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${m.endsAt == null ? 'Неопределено' : #temporals.format(m.endsAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${m.issuedBy.username}"></td>
+            <td>
+                <form th:action="@{/manage/mutes/{id}/lift(id=${m.muteId})}" method="post">
+                    <button type="submit">Укини</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/manage/chats}">Соби за разговор</a></p>
+    <p><a th:href="@{/dashboard}">Контролна табла</a></p>
+</main>
+</body>
+</html>

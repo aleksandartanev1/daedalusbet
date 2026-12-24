@@ -21,7 +21,7 @@
         </label>
         <button type="submit">Зачувај коефициенти</button>
     </form>
-    <p><a th:href="@{/manage/markets}">Назад кон пазарите</a></p>
+    <p><a th:href="@{/manage/markets/events/{id}(id=${market.event.eventId})}">Назад кон пазарите</a></p>
 </main>
 </body>
 </html>

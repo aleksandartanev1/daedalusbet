@@ -35,6 +35,10 @@
     <section th:if="${employee}">
         <p>Улога: <span th:text="#{${'role.' + employee.role}}"></span></p>
         <p th:if="${employee.role.name() == 'ADMIN'}"><a th:href="@{/admin/disputes}">Отворени приговори</a></p>
+        <p th:if="${employee.role.name() == 'EVENT_REPORTER'}"><a th:href="@{/manage/matches}">Распоред на натпревари</a></p>
+        <p th:if="${employee.role.name() == 'EVENT_REPORTER'}"><a th:href="@{/manage/events}">Настани од реалниот живот</a></p>
+        <p th:if="${employee.role.name() == 'MODERATOR'}"><a th:href="@{/manage/chats}">Соби за разговор</a></p>
+        <p th:if="${employee.role.name() == 'MODERATOR'}"><a th:href="@{/manage/mutes}">Замолчени клиенти</a></p>
         <p th:if="${employee.role.name() == 'ODDS_MANAGER'}"><a th:href="@{/manage/markets}">Пазари и коефициенти</a></p>
     </section>
 

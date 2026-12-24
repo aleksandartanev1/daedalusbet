@@ -11,9 +11,11 @@ import daedalus.daedalusbet.service.MarketManagementService;
 import daedalus.daedalusbet.web.forms.MarketForm;
 import daedalus.daedalusbet.web.forms.OddsForm;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -31,8 +33,17 @@ public class MarketManagementController {
 
     @GetMapping
     public String markets(Model model) {
-        model.addAttribute("markets", marketService.manageableMarkets());
+        model.addAttribute("events", eventManagementService.eventsWithMarkets());
         return "markets";
+    }
+
+    @GetMapping("/events/{eventId}")
+    public String eventMarkets(@PathVariable Long eventId, Model model) {
+        Event event = eventManagementService.findEvent(eventId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("event", event);
+        model.addAttribute("acceptsNewMarkets", eventManagementService.acceptsNewMarkets(event));
+        return "event-markets";
     }
 
     @GetMapping("/new")
@@ -54,7 +65,7 @@ public class MarketManagementController {
         try {
             eventManagementService.createMarket(form, currentUserService.requireEmployee());
             redirect.addFlashAttribute("success", "market.created");
-            return "redirect:/manage/markets";
+            return "redirect:/manage/markets/events/" + form.getEventId();
         } catch (BettingException e) {
             return renderNew(form, Map.of("global", e.getMessage()), model);
         }
@@ -76,7 +87,7 @@ public class MarketManagementController {
         try {
             marketService.updateOdds(id, form.getOdds(), currentUserService.requireEmployee());
             redirect.addFlashAttribute("success", "market.odds.updated");
-            return "redirect:/manage/markets";
+            return backToEvent(id);
         } catch (BettingException e) {
             redirect.addFlashAttribute("error", e.getMessage());
             return "redirect:/manage/markets/{id}/odds";
@@ -85,13 +96,13 @@ public class MarketManagementController {
 
     @PostMapping("/{id}/suspend")
     public String suspend(@PathVariable Long id, RedirectAttributes redirect) {
-        return run(redirect, "market.suspended",
+        return run(id, redirect, "market.suspended",
                 () -> marketService.suspend(id, currentUserService.requireEmployee()));
     }
 
     @PostMapping("/{id}/reopen")
     public String reopen(@PathVariable Long id, RedirectAttributes redirect) {
-        return run(redirect, "market.reopened",
+        return run(id, redirect, "market.reopened",
                 () -> marketService.reopen(id, currentUserService.requireEmployee()));
     }
 
@@ -106,18 +117,22 @@ public class MarketManagementController {
 
     @PostMapping("/{id}/void")
     public String voidMarket(@PathVariable Long id, RedirectAttributes redirect) {
-        return run(redirect, "market.voided",
+        return run(id, redirect, "market.voided",
                 () -> marketService.voidMarket(id, currentUserService.requireEmployee()));
     }
 
-    private String run(RedirectAttributes redirect, String successKey, Runnable action) {
+    private String backToEvent(Long marketId) {
+        return "redirect:/manage/markets/events/" + marketService.market(marketId).getEvent().getEventId();
+    }
+
+    private String run(Long marketId, RedirectAttributes redirect, String successKey, Runnable action) {
         try {
             action.run();
             redirect.addFlashAttribute("success", successKey);
         } catch (BettingException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/manage/markets";
+        return backToEvent(marketId);
     }
 
     private String renderNew(MarketForm form, Map<String, String> errors, Model model) {

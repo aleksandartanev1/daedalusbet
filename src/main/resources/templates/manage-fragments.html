@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="markets(markets)">
+    <h2>Пазари</h2>
+    <p th:if="${markets.isEmpty()}">Нема пазари за овој настан.</p>
+    <table th:unless="${markets.isEmpty()}">
+        <thead>
+        <tr><th>Пазар</th><th>Статус</th><th>Исходи</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="market : ${markets}">
+            <td th:text="${market.name}"></td>
+            <td th:text="#{${'market.status.' + market.status}}"></td>
+            <td>
+                <div th:each="option : ${market.options}"><span th:text="${option.name}"></span> –
+                    <span th:text="#{${'option.result.' + option.result}}"></span></div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+
+<section th:fragment="bets(bets)">
+    <h2>Засегнати тикети</h2>
+    <p th:if="${bets.isEmpty()}">Нема тикети за овој настан.</p>
+    <table th:unless="${bets.isEmpty()}">
+        <thead>
+        <tr><th>Тикет</th><th>Клиент</th><th>Влог</th><th>Вкупен коефициент</th><th>Статус</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="bet : ${bets}">
+            <td th:text="${'#' + bet.betId}"></td>
+            <td th:text="${bet.customer.username}"></td>
+            <td th:text="${bet.stake}"></td>
+            <td th:text="${bet.totalOdds}"></td>
+            <td th:text="#{${'bet.status.' + bet.status}}"></td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>

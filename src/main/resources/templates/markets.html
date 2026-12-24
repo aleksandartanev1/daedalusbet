@@ -12,41 +12,19 @@
     <p class="success" th:if="${success}" th:text="#{${success}}"></p>
     <p class="error" th:if="${error}" th:text="#{${error}}"></p>
 
-    <p><a th:href="@{/manage/markets/new}">Нов пазар</a></p>
-    <p th:if="${markets.isEmpty()}">Нема активни пазари.</p>
+    <p>Изберете настан за да ги видите и уредите неговите пазари.</p>
+    <p th:if="${events.isEmpty()}">Нема активни настани.</p>
 
-    <table th:unless="${markets.isEmpty()}">
+    <table th:unless="${events.isEmpty()}">
         <thead>
-        <tr>
-            <th>Настан</th>
-            <th>Пазар</th>
-            <th>Исходи</th>
-            <th>Статус</th>
-            <th>Акции</th>
-        </tr>
+        <tr><th>Настан</th><th>Почеток</th><th>Статус</th><th>Пазари</th></tr>
         </thead>
         <tbody>
-        <tr th:each="m : ${markets}">
-            <td th:text="${m.event.name}"></td>
-            <td th:text="${m.name}"></td>
-            <td>
-                <span th:each="o : ${m.options}">
-                    <span th:text="${o.name}"></span> <strong th:text="${o.odds}"></strong>&nbsp;&nbsp;
-                </span>
-            </td>
-            <td th:text="#{${'market.status.' + m.status}}"></td>
-            <td>
-                <a th:href="@{/manage/markets/{id}/odds(id=${m.marketId})}">Коефициенти</a>
-                <form th:if="${m.status.name() == 'OPEN'}" method="post"
-                      th:action="@{/manage/markets/{id}/suspend(id=${m.marketId})}">
-                    <button type="submit">Затвори привремено</button>
-                </form>
-                <form th:if="${m.status.name() == 'SUSPENDED'}" method="post"
-                      th:action="@{/manage/markets/{id}/reopen(id=${m.marketId})}">
-                    <button type="submit">Отвори повторно</button>
-                </form>
-                <a th:href="@{/manage/markets/{id}/void(id=${m.marketId})}">Поништи</a>
-            </td>
+        <tr th:each="e : ${events}">
+            <td><a th:href="@{/manage/markets/events/{id}(id=${e.eventId})}" th:text="${e.name}"></a></td>
+            <td th:text="${#temporals.format(e.startTimeDate, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="#{${'event.status.' + e.status}}"></td>
+            <td th:text="${e.markets.size()}"></td>
         </tr>
         </tbody>
     </table>

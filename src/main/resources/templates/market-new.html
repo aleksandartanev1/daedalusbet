@@ -48,7 +48,8 @@
         <input type="text" id="description" name="description" th:value="${form.description}" maxlength="500">
         <button type="submit">Креирај пазар</button>
     </form>
-    <p><a th:href="@{/manage/markets}">Назад кон пазарите</a></p>
+    <p th:if="${form.eventId}"><a th:href="@{/manage/markets/events/{id}(id=${form.eventId})}">Назад кон пазарите</a></p>
+    <p th:unless="${form.eventId}"><a th:href="@{/manage/markets}">Назад кон настаните</a></p>
 </main>
 </body>
 </html>

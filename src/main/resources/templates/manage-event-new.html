@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Нов настан од реалниот живот – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Нов настан од реалниот живот</h1>
+    <p class="error" th:if="${errors.get('global')}" th:text="#{${errors.get('global')}}"></p>
+    <form th:action="@{/manage/events/new}" method="post">
+        <label for="name">Прашање</label>
+        <input type="text" id="name" name="name" th:value="${form.name}" maxlength="150" required>
+        <p class="error" th:if="${errors.get('name')}" th:text="#{${errors.get('name')}}"></p>
+
+        <label for="description">Опис (незадолжително)</label>
+        <textarea id="description" name="description" rows="2" maxlength="1000" th:text="${form.description}"></textarea>
+        <p class="error" th:if="${errors.get('description')}" th:text="#{${errors.get('description')}}"></p>
+
+        <fieldset>
+            <legend>Теми</legend>
+            <label class="option" th:each="t : ${topics}">
+                <input type="checkbox" name="topicIds" th:value="${t.topicId}"
+                       th:checked="${form.topicIds != null and form.topicIds.contains(t.topicId)}">
+                <span th:text="${t.name}"></span>
+            </label>
+        </fieldset>
+        <p class="error" th:if="${errors.get('topicIds')}" th:text="#{${errors.get('topicIds')}}"></p>
+
+        <label for="rules">Правила за разрешување</label>
+        <textarea id="rules" name="rules" rows="4" maxlength="2000" th:text="${form.rules}" required></textarea>
+        <p class="error" th:if="${errors.get('rules')}" th:text="#{${errors.get('rules')}}"></p>
+
+        <label for="resolutionSource">Официјален извор</label>
+        <input type="text" id="resolutionSource" name="resolutionSource" th:value="${form.resolutionSource}"
+               maxlength="255" required>
+        <p class="error" th:if="${errors.get('resolutionSource')}" th:text="#{${errors.get('resolutionSource')}}"></p>
+
+        <label for="startTime">Отворање на облозите</label>
+        <input type="datetime-local" id="startTime" name="startTime" th:value="${form.startTime}" required>
+        <p class="error" th:if="${errors.get('startTime')}" th:text="#{${errors.get('startTime')}}"></p>
+
+        <label for="closesAt">Затворање на облозите</label>
+        <input type="datetime-local" id="closesAt" name="closesAt" th:value="${form.closesAt}" required>
+        <p class="error" th:if="${errors.get('closesAt')}" th:text="#{${errors.get('closesAt')}}"></p>
+
+        <label for="resolutionDeadline">Рок за разрешување</label>
+        <input type="datetime-local" id="resolutionDeadline" name="resolutionDeadline" th:value="${form.resolutionDeadline}" required>
+        <p class="error" th:if="${errors.get('resolutionDeadline')}" th:text="#{${errors.get('resolutionDeadline')}}"></p>
+        <button type="submit">Внеси настан</button>
+    </form>
+    <p><a th:href="@{/manage/events}">Назад кон настаните</a></p>
+</main>
+</body>
+</html>

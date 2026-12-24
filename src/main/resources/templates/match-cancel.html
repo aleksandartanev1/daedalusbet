@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Откажување натпревар – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Откажување натпревар</h1>
+    <p><strong th:text="${match.homeClub.name + ' – ' + match.awayClub.name}"></strong></p>
+    <p>Статус: <span th:text="#{${'event.status.' + match.status}}"></span></p>
+    <p>Отворени тикети: <strong th:text="${betCount}"></strong>,
+        вкупен влог: <strong th:text="${totalStake}"></strong> Daedalium</p>
+    <p>Сите исходи се поништуваат. Тикет со само овој избор се враќа во целост,
+        а кај комбиниран тикет поништениот избор се смета со коефициент 1.00.</p>
+
+    <form th:action="@{/manage/matches/{id}/cancel(id=${match.eventId})}" method="post">
+        <button type="submit">Потврди откажување</button>
+    </form>
+    <p><a th:href="@{/manage/matches/{id}(id=${match.eventId})}">Назад кон натпреварот</a></p>
+</main>
+</body>
+</html>
