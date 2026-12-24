@@ -4,6 +4,7 @@ import daedalus.daedalusbet.model.Club;
 import daedalus.daedalusbet.model.EventStatus;
 import daedalus.daedalusbet.model.Match;
 import daedalus.daedalusbet.model.Season;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,16 +15,21 @@ import java.util.List;
 
 public interface MatchRepository extends JpaRepository<Match, Long> {
 
+    @EntityGraph(attributePaths = {"chatRoom", "homeClub", "awayClub", "season.competition.sport"})
     List<Match> findByStatusInOrderByStartTimeDate(Collection<EventStatus> statuses);
 
+    @EntityGraph(attributePaths = {"chatRoom", "homeClub", "awayClub", "season.competition.sport"})
     List<Match> findByStatusOrderByStartTimeDateDesc(EventStatus status);
 
+    @EntityGraph(attributePaths = {"chatRoom", "homeClub", "awayClub", "season.competition.sport"})
     List<Match> findByStartTimeDateGreaterThanEqualAndStartTimeDateLessThanOrderByStartTimeDate(
             LocalDateTime from, LocalDateTime to);
 
+    @EntityGraph(attributePaths = {"chatRoom", "homeClub", "awayClub", "season.competition.sport"})
     List<Match> findByStatusAndStartTimeDateGreaterThanEqualAndStartTimeDateLessThanOrderByStartTimeDate(
             EventStatus status, LocalDateTime from, LocalDateTime to);
 
+    @EntityGraph(attributePaths = {"chatRoom", "homeClub", "awayClub", "season.competition.sport"})
     @Query("""
             select m from Match m
             where m.status in :statuses
