@@ -86,6 +86,16 @@ public class EventService {
         return realLifeEventRepository.findByTopic(topicId);
     }
 
+    public Optional<RealLifeEvent> findRealLifeEvent(Long id) {
+        return realLifeEventRepository.findById(id);
+    }
+
+    public List<RealLifeEvent> resolvedEvents(LocalDate from, LocalDate to) {
+        return realLifeEventRepository
+                .findByStatusAndResolvedAtGreaterThanEqualAndResolvedAtLessThanOrderByResolvedAtDesc(
+                        EventStatus.FINISHED, from.atStartOfDay(), to.plusDays(1).atStartOfDay());
+    }
+
     public List<RealLifeEvent> unresolvedRealLifeEvents() {
         return realLifeEventRepository.findByResolvedByIsNullOrderByClosesAt();
     }

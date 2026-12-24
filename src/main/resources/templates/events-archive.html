@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Архива на настани – DaedalusBet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="card wide">
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <h1>Разрешени настани</h1>
+
+    <div class="tabs">
+        <a th:href="@{/events}">Сите настани</a>
+        <a th:href="@{/events/archive}" aria-current="page">Архива</a>
+    </div>
+
+    <form class="filters" th:action="@{/events/archive}" method="get">
+        <div>
+            <label for="from">Од</label>
+            <input type="date" id="from" name="from" th:value="${from}">
+        </div>
+        <div>
+            <label for="to">До</label>
+            <input type="date" id="to" name="to" th:value="${to}">
+        </div>
+        <button type="submit">Прикажи</button>
+    </form>
+
+    <p class="error" th:if="${invalidPeriod}">Крајниот датум не може да биде пред почетниот.</p>
+    <p th:if="${!invalidPeriod and events.isEmpty()}">Нема разрешени настани во избраниот период.</p>
+    <table th:unless="${events.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Разрешен</th>
+            <th>Настан</th>
+            <th>Образложение</th>
+            <th>Извор</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${events}">
+            <td th:text="${#temporals.format(e.resolvedAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td><a th:href="@{/events/{id}(id=${e.eventId})}" th:text="${e.name}"></a></td>
+            <td th:text="${e.outcomeNote}"></td>
+            <td th:text="${e.resolutionSource}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
