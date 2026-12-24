@@ -4,6 +4,7 @@ import daedalus.daedalusbet.model.BetOption;
 import daedalus.daedalusbet.model.EventStatus;
 import daedalus.daedalusbet.model.Match;
 import daedalus.daedalusbet.service.EventService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -16,8 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Controller
@@ -72,16 +75,19 @@ public class MatchController {
 
     @GetMapping("/{id}")
     public String match(@PathVariable Long id,
-                        @RequestParam(defaultValue = "markets") String tab,
-                        Model model) {
+                        @RequestParam(required = false) String tab,
+                        HttpServletRequest request, Model model) {
         Match match = eventService.findMatch(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        boolean bettable = match.acceptsBets(LocalDateTime.now());
+        String defaultTab = match.isLive() || match.isFinished() ? "stats" : "markets";
         model.addAttribute("match", match);
-        model.addAttribute("tab", tab);
+        model.addAttribute("tab", tab == null ? defaultTab : tab);
+        model.addAttribute("canBet", request.getUserPrincipal() == null || request.isUserInRole("CUSTOMER"));
         model.addAttribute("clubs", List.of(match.getHomeClub(), match.getAwayClub()));
         model.addAttribute("playersByClub", eventService.performances(match).stream()
                 .collect(Collectors.groupingBy(p -> p.getClub().getClubId())));
-        model.addAttribute("optionsByMarket", eventService.openOptions(id).stream()
+        model.addAttribute("optionsByMarket", !bettable ? Map.of() : eventService.openOptions(id).stream()
                 .collect(Collectors.groupingBy(BetOption::getMarket, LinkedHashMap::new, Collectors.toList())));
         return "match";
     }

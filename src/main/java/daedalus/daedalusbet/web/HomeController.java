@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 public class HomeController {
 
     private static final int UPCOMING_LIMIT = 5;
+    private static final int FINISHED_LIMIT = 5;
 
     private final EventService eventService;
     private final CurrentUserService currentUserService;
@@ -28,6 +29,7 @@ public class HomeController {
                 .filter(m -> m.getStartTimeDate().isAfter(now))
                 .limit(UPCOMING_LIMIT)
                 .toList());
+        model.addAttribute("finished", eventService.finishedMatches(null).stream().limit(FINISHED_LIMIT).toList());
         return "index";
     }
 }

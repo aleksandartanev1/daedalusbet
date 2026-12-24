@@ -15,7 +15,7 @@
     <form th:unless="${events.isEmpty()}" th:action="@{/bets/new}" th:object="${form}" method="post">
         <p class="error" th:errors="*{global}"></p>
 
-        <section th:each="event : ${events}">
+        <section th:each="event : ${events}" th:id="${'event-' + event.eventId}">
             <h2 th:text="${event.name}"></h2>
             <p><span th:text="${#temporals.format(event.startTimeDate, 'dd.MM.yyyy HH:mm')}"></span> –
                 <span th:text="#{${'event.status.' + event.status}}"></span></p>

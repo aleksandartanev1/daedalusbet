@@ -49,6 +49,15 @@
         </th:block>
         <p><a th:href="@{/matches}">Сите натпревари</a></p>
     </section>
+
+    <section>
+        <h2>Завршени натпревари</h2>
+        <p th:if="${finished.isEmpty()}">Нема завршени натпревари.</p>
+        <th:block th:unless="${finished.isEmpty()}">
+            <div th:replace="~{fragments :: matchTable(${finished})}"></div>
+        </th:block>
+        <p><a th:href="@{/matches(status='FINISHED')}">Сите завршени натпревари</a></p>
+    </section>
 </main>
 </body>
 </html>

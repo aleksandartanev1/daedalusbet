@@ -24,7 +24,7 @@ class QueryCountTest {
     EntityManagerFactory entityManagerFactory;
 
     @ParameterizedTest
-    @CsvSource({"/, 2", "/matches, 3", "/matches/calendar, 1", "/matches/live, 1", "/events, 2"})
+    @CsvSource({"/, 3", "/matches, 3", "/matches/calendar, 1", "/matches/live, 1", "/events, 2"})
     void listPagesDoNotQueryPerRow(String url, int maxQueries) throws Exception {
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         statistics.setStatisticsEnabled(true);
